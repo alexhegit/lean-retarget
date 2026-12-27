@@ -1,0 +1,11 @@
+# @package _global_
+command: import
+
+import:
+  # Directory of an h2r task, standalone or inside a suite; the only input of the method.
+  task: ${oc.env:LEANRETARGET_H2R_TASK,null}
+  # surface: points on the MANO skin as fingertips; native: the keypoints of the input.
+  fingertip_keypoints: surface
+
+artifact:
+  root: ${hydra:runtime.output_dir}/artifacts

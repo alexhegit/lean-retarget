@@ -1,0 +1,284 @@
+task:
+  hand_sides:
+  - left
+  - right
+sampling:
+  frequency_hz: 30.0
+start: 6432
+end: 7353
+output_root: null
+collision_cache: null
+scene:
+  timestep_s: 0.0033333333333333335
+  nativeccd: true
+  multiccd: true
+  integrator: implicitfast
+  solver: Newton
+  iterations: 20
+  ls_iterations: 50
+  tolerance: 1.0e-08
+  cone: elliptic
+  impratio: 10.0
+  contact:
+    condim: 4
+    solref:
+    - 0.02
+    - 1.0
+    solimp:
+    - 0.9
+    - 0.95
+    - 0.001
+    - 0.5
+    - 2.0
+    margin_m: 0.0
+    gap_m: 0.0
+    friction:
+    - 1.0
+    - 0.005
+    - 0.0001
+  gravity_m_s2:
+  - 0.0
+  - 0.0
+  - -9.81
+  table:
+    center_xy_m:
+    - -0.025
+    - -0.04
+    size_xy_m:
+    - 0.8
+    - 0.75
+    height_m: 0.75
+    thickness_m: 0.02
+    top_height_m: 0.75
+  floor: true
+  supports: {}
+  collision:
+    recipe: coacd_detailed_v1
+    seed: 1
+    threshold: 0.02
+    max_convex_hull: 24
+    preprocess_mode: auto
+    preprocess_resolution: 50
+    resolution: 3000
+    mcts_nodes: 40
+    mcts_iterations: 200
+    mcts_max_depth: 5
+    pca: false
+    merge: true
+    decimate: true
+    max_ch_vertex: 64
+    extrude: false
+    extrude_margin: 0.01
+    apx_mode: ch
+object_scales: {}
+quality:
+  source_audit:
+    window_s: 0.15
+    mad_multiplier: 8.0
+    translation:
+      max_step: 0.03
+      max_speed: 3.0
+      max_acceleration: 120.0
+      residual_floor: 0.01
+    rotation:
+      max_step: 30.0
+      max_speed: 1080.0
+      max_acceleration: 50000.0
+      residual_floor: 5.0
+    reviews: []
+  validity:
+    quaternion_norm_atol: 1.0e-05
+    rotation_matrix_atol: 0.0001
+    transform_bottom_row_atol: 1.0e-06
+    mano_shape_atol: 1.0e-06
+  output:
+    pose:
+      max_position_residual_m: 0.01
+      max_orientation_residual_rad: 0.08726646259971647
+    velocity:
+      max_linear_residual_m_s: 0.2
+      max_angular_residual_rad_s: 1.7453292519943295
+    overrides: {}
+  admission:
+    require_reliable_pose: false
+    require_reliable_velocity: false
+    source_warnings_block: false
+smoothing:
+  enabled: true
+  truncate_sigma: 3.0
+  max_rotation_window_deg: 90.0
+  object:
+    translation_sigma_s: 0.0167
+    rotation_sigma_s: 0.0167
+  hand:
+    wrist_translation_sigma_s: 0.0167
+    global_rotation_sigma_s: 0.0167
+    joint_rotation_sigma_s: 0.0167
+  source_guard:
+    translation_step_m: 0.03
+    rotation_step_deg: 30.0
+    split_on_derivative_warning: false
+  validation:
+    max_translation_change_m: 0.01
+    max_rotation_change_deg: 5.0
+    changes_block_admission: false
+support:
+  enabled: true
+  detection: endpoints
+  background_representation: fixed_source_mesh
+  freeze_pose: first_detected_endpoint
+  max_endpoint_translation_m: 0.005
+  max_endpoint_rotation_deg: 2.0
+  fixed_objects: {}
+  sample_hz: 10.0
+  max_gap_m: 0.01
+  max_penetration_m: 0.002
+  min_upward_normal: 0.7
+  max_motion_m: 0.005
+  max_motion_deg: 2.0
+  decisions: []
+  replacements: {}
+  rest_checks_enabled: false
+  rest_checks: []
+collision_check:
+  enabled: false
+  sampling: output_frames
+  group_by: physical_object_id
+  exclude_same_object: true
+  include_fixed: true
+  max_penetration_m: 0.01
+appearance:
+  O02@0202@00001:
+    rgba:
+    - 0.82
+    - 0.92
+    - 0.96
+    - 0.38
+    specular: 0.85
+    shininess: 0.8
+    reflectance: 0.0
+    basis: Pale blue-gray translucent glass approximation for a test tube marked NO_TEXTURE
+      and TRANSPARENT; not a measured source color or refraction model.
+  O02@0202@00002:
+    rgba:
+    - 0.82
+    - 0.92
+    - 0.96
+    - 0.38
+    specular: 0.85
+    shininess: 0.8
+    reflectance: 0.0
+    basis: Pale blue-gray translucent glass approximation for a test tube marked NO_TEXTURE
+      and TRANSPARENT; not a measured source color or refraction model.
+collision_overrides: {}
+dataset: oakink2
+profile: scene_03__A004++seq__30dbe27df1594aeb88dc__2023-04-26-19-57-17__st07
+object_profile:
+- o02_0202_00001
+- o02_0202_00002
+seq_key: scene_03__A004/seq__30dbe27df1594aeb88dc__2023-04-26-19-57-17
+subject: null
+sequence: null
+reference_only: false
+input:
+  oakink2_root: null
+  mano_root: null
+  physics_source: benchmark_nominal
+physical:
+  bodies:
+    o02_0202_00001:
+      source_id: O02@0202@00001
+      mass_kg: 0.02
+      com_m:
+      - -1.0783243661491267e-06
+      - -1.9557261345505324e-06
+      - -0.0017146604403731206
+      inertia_kg_m2:
+      - - 3.6619162447677295e-05
+        - -2.3920899114664195e-11
+        - -3.683244269689647e-09
+      - - -2.3920899114664195e-11
+        - 3.660376505190477e-05
+        - 3.5584168036256464e-09
+      - - -3.683244269689647e-09
+        - 3.5584168036256464e-09
+        - 1.0331153820398635e-06
+      provenance: benchmark_nominal
+      basis: test tube. Empty glass test tube. Uniform material density over the closed
+        oriented source mesh, scaled to nominal mass.
+    o02_0202_00002:
+      source_id: O02@0202@00002
+      mass_kg: 0.02
+      com_m:
+      - 1.4528621091588579e-05
+      - -6.1313696216296065e-06
+      - -0.0019201656045081015
+      inertia_kg_m2:
+      - - 3.6191860716361e-05
+        - 1.046779294263469e-09
+        - -9.642457154944421e-09
+      - - 1.046779294263469e-09
+        - 3.618662129873081e-05
+        - 1.6197990081090733e-08
+      - - -9.642457154944421e-09
+        - 1.6197990081090733e-08
+        - 1.0207543509948188e-06
+      provenance: benchmark_nominal
+      basis: Empty glass test tube, approximately 15 cm long and 16 mm wide. Nominal
+        mass matches the first test tube. Uniform material density over the closed
+        oriented source mesh, scaled to nominal mass; not measured.
+  roots:
+  - o02_0202_00001
+  - o02_0202_00002
+  joints: {}
+  scoring_parts:
+  - o02_0202_00001
+  - o02_0202_00002
+  validation:
+    max_fk_position_m: 0.01
+    max_fk_rotation_deg: 1.0
+    max_table_penetration_m: 0.01
+  excluded_source_ids:
+  - O02@0011@00003
+  - O02@0204@00001
+  basis:
+    variant: interaction_geometry_motion_reproduction
+    scope: Both hands and both test tubes retain their source trajectories as free
+      rigid bodies. The stage starts with the tubes already held; initial grasp establishment
+      is outside this window. No liquid or glass deformation model.
+    annotation_sha256: 181cecf5cfdfd25308dd3c127c7f9d82c273f14dd55855998ba275a6523796da
+    selection: Both program_info interaction objects are scored. The stationary beaker
+      and test-tube rack are background, with no detected endpoint support of either
+      tube in the unsmoothed source preview.
+evidence:
+  shared:
+    source: benchmark_nominal
+    note: Explicit nominal physics; not measured OakInk2 dynamics.
+  task:
+    source: OakInk2 program_info
+    stage_index: 7
+    primitive: swap
+    program_key: ((6432, 7353), (6432, 7353))
+    program_sha256: 75c86d111b86c1cc62b94e91d8e9dd18fae1294582c2f5c5848b7a52ae673d3a
+    note: Zero-based JSON entry order; unchanged half-open envelope of both hand intervals.
+      Both tubes are already hand-held at the initial frame.
+  table:
+    source: benchmark_nominal
+    height_candidates_m:
+      O02@0011@00003: -0.00377026986220641
+      O02@0204@00001: -0.0046174555114325555
+    note: Nominal horizontal table inferred from median mesh bottoms of the stationary
+      background beaker and rack over this stage at 30 Hz. Footprint encloses sampled
+      complete-scene bounds with at least 0.15 m margin per side. Source poses are
+      unchanged; this is not a measured table plane.
+  contact:
+    source: benchmark_nominal
+    note: Contact friction inherits scene_defaults.yaml; not measured OakInk2 materials.
+  selection:
+    source: OakInk2 program_info and source endpoint geometry
+    interaction_source_ids:
+    - O02@0202@00001
+    - O02@0202@00002
+    support_source_ids: []
+    note: Both tubes are hand-held at the endpoints. Common preprocessing retains
+      any necessary endpoint support detected on the final processed reference.

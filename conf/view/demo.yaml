@@ -1,0 +1,10 @@
+# @package _global_
+# An imported or postprocessed demonstration.
+defaults:
+  - common
+  - _self_
+
+command: view_demo
+
+artifact_input:
+  path: ???

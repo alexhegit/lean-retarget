@@ -1,0 +1,10 @@
+# @package _global_
+# A robot reference of the kinematic retargeting.
+defaults:
+  - common
+  - _self_
+
+command: view_reference
+
+artifact_input:
+  path: ???

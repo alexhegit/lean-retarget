@@ -1,0 +1,225 @@
+task:
+  hand_sides:
+  - left
+sampling:
+  frequency_hz: 30.0
+start: 16200
+end: 17400
+output_root: null
+collision_cache: null
+scene:
+  timestep_s: 0.0033333333333333335
+  nativeccd: true
+  multiccd: true
+  integrator: implicitfast
+  solver: Newton
+  iterations: 20
+  ls_iterations: 50
+  tolerance: 1.0e-08
+  cone: elliptic
+  impratio: 10.0
+  contact:
+    condim: 4
+    solref:
+    - 0.02
+    - 1.0
+    solimp:
+    - 0.9
+    - 0.95
+    - 0.001
+    - 0.5
+    - 2.0
+    margin_m: 0.0
+    gap_m: 0.0
+    friction:
+    - 1.0
+    - 0.005
+    - 0.0001
+  gravity_m_s2:
+  - 0.0
+  - 0.0
+  - -9.81
+  table:
+    center_xy_m:
+    - 0.092461
+    - -0.097322
+    size_xy_m:
+    - 0.8663
+    - 0.872494
+    height_m: 0.7499999999999999
+    thickness_m: 0.02
+    top_height_m: 0.75
+  floor: true
+  supports: {}
+  collision:
+    recipe: coacd_detailed_v1
+    seed: 1
+    threshold: 0.02
+    max_convex_hull: 24
+    preprocess_mode: auto
+    preprocess_resolution: 50
+    resolution: 3000
+    mcts_nodes: 40
+    mcts_iterations: 200
+    mcts_max_depth: 5
+    pca: false
+    merge: true
+    decimate: true
+    max_ch_vertex: 64
+    extrude: false
+    extrude_margin: 0.01
+    apx_mode: ch
+object_scales: {}
+quality:
+  source_audit:
+    window_s: 0.15
+    mad_multiplier: 8.0
+    translation:
+      max_step: 0.03
+      max_speed: 3.0
+      max_acceleration: 120.0
+      residual_floor: 0.01
+    rotation:
+      max_step: 30.0
+      max_speed: 1080.0
+      max_acceleration: 50000.0
+      residual_floor: 5.0
+    reviews: []
+  validity:
+    quaternion_norm_atol: 1.0e-05
+    rotation_matrix_atol: 0.0001
+    transform_bottom_row_atol: 1.0e-06
+    mano_shape_atol: 1.0e-06
+  output:
+    pose:
+      max_position_residual_m: 0.01
+      max_orientation_residual_rad: 0.08726646259971647
+    velocity:
+      max_linear_residual_m_s: 0.2
+      max_angular_residual_rad_s: 1.7453292519943295
+    overrides: {}
+  admission:
+    require_reliable_pose: false
+    require_reliable_velocity: false
+    source_warnings_block: false
+smoothing:
+  enabled: false
+  truncate_sigma: 3.0
+  max_rotation_window_deg: 90.0
+  object:
+    translation_sigma_s: 0.0167
+    rotation_sigma_s: 0.0167
+  hand:
+    wrist_translation_sigma_s: 0.0167
+    global_rotation_sigma_s: 0.0167
+    joint_rotation_sigma_s: 0.0167
+  source_guard:
+    translation_step_m: 0.03
+    rotation_step_deg: 30.0
+    split_on_derivative_warning: false
+  validation:
+    max_translation_change_m: 0.01
+    max_rotation_change_deg: 5.0
+    changes_block_admission: false
+support:
+  enabled: true
+  detection: endpoints
+  background_representation: fixed_source_mesh
+  freeze_pose: first_detected_endpoint
+  max_endpoint_translation_m: 0.005
+  max_endpoint_rotation_deg: 2.0
+  fixed_objects: {}
+  sample_hz: 10.0
+  max_gap_m: 0.01
+  max_penetration_m: 0.002
+  min_upward_normal: 0.7
+  max_motion_m: 0.005
+  max_motion_deg: 2.0
+  decisions: []
+  replacements: {}
+  rest_checks_enabled: false
+  rest_checks: []
+collision_check:
+  enabled: true
+  sampling: output_frames
+  group_by: physical_object_id
+  exclude_same_object: true
+  include_fixed: true
+  max_penetration_m: 0.01
+appearance: {}
+collision_overrides: {}
+dataset: dexterhand
+profile: Cuboid_00_16200
+object_profile:
+- Cuboid_00
+subject: null
+sequence: Cuboid_00
+reference_only: false
+input:
+  dexterhand_root: null
+  mano_root: null
+  physics_source: benchmark_nominal
+physical:
+  bodies:
+    cuboid:
+      source_id: Cuboid_00
+      mass_kg: 0.12
+      com_m:
+      - 0.0
+      - 0.0
+      - 0.0
+      inertia_kg_m2:
+      - - 3.2e-05
+        - 0.0
+        - 0.0
+      - - 0.0
+        - 0.000241
+        - 0.0
+      - - 0.0
+        - 0.0
+        - 0.000241
+      provenance: benchmark_nominal
+      basis: Hand-sized rectangular bar 15 x 4 x 4 cm; nominal mass chosen by object
+        category and size for a hand-held manipulation primitive (mean density 500
+        kg/m^3). Inertia of the uniform solid generated mesh about its COM, scaled
+        to the nominal mass. Neither value is measured; DexterHand does not report
+        object material or mass.
+      source_mesh_sha256: 5afd9358eeec49bd9ee2aaacca64bf68e23164ddbbf6ad4d53e439f26d0987b3
+  roots:
+  - cuboid
+  joints: {}
+  scoring_parts:
+  - cuboid
+  excluded_source_ids: []
+  validation:
+    max_fk_position_m: 0.01
+    max_fk_rotation_deg: 1.0
+    max_table_penetration_m: 0.01
+  basis:
+    variant: left_hand_in_hand_rigid_object_motion_reproduction
+    selection: 20 s window of the 60 Hz release; the object is in the left hand at
+      both ends. One free rigid primitive; no grasp acquisition or placement.
+primitive:
+  object_class: Cuboid
+  size_m:
+  - 0.15
+  - 0.04
+  - 0.04
+evidence:
+  shared:
+    source: benchmark_nominal
+    note: Agent-authored nominal rigid-body physics by object category; not measured
+      DexterHand dynamics.
+  task:
+    source: DexterHand Cuboid_00-fps_60.npz frames [16200, 17400) (20 Hz frames [5400,
+      5800))
+    note: Source frames at 60 Hz; no synthetic padding, smoothing, or speed change.
+  table:
+    source: benchmark_nominal
+    lowest_vertex_heights_m:
+      hand: -0.035816
+      object: -0.03239
+    note: DexterHand has no table; the object stays in the hand. Nominal floor whose
+      top is 0.30 m below the lowest hand or object vertex of the window, XY envelope
+      of both plus 0.30 m per side. Not touched by the demonstration; catches a dropped
+      object.

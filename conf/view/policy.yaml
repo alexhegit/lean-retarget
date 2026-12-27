@@ -1,0 +1,16 @@
+# @package _global_
+defaults:
+  - common
+  # The controller is rebuilt from the saved run; only the video, the camera and the device
+  # are taken from here: rl_train.recording, rl_train.visuals and rl_train.simulator.device.
+  - /stage/rl_train
+  - _self_
+
+command: view_policy
+
+rl_train:
+  recording:
+    checkpoint_play:
+      viser:
+        host: ${visualization.host}
+        port: ${visualization.port}

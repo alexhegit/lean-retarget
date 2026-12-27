@@ -1,0 +1,13 @@
+# @package _global_
+# The result of the action retargeting, over the kinematic reference.
+defaults:
+  - common
+  - _self_
+
+command: view_action
+
+artifact_input:
+  path: ???
+
+visualization:
+  trajectory: optimized  # States of the optimized or of the nominal commands.

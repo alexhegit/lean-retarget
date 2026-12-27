@@ -1,0 +1,19 @@
+# @package rl_train.early_stopping
+# Stop once the policy is good enough (default): two validations in a row must both have a
+# qualifying checkpoint and an AUC at most 1 percentage point above the best one before (it may be
+# lower). A validation that fails this restarts the count.
+# common.yaml says what is delivered. Has the same fields as plateau.yaml.
+defaults:
+  - common
+  - _self_
+
+window: 1  # compare the best AUC so far with the one this many validations ago; 0 ignores the gain
+max_auc_gain_pp: 1.0  # largest gain of the best AUC within the window, in percentage points
+min_iterations: 0  # never stop before this iteration
+qualify: current  # the current checkpoint must qualify
+consecutive: 2  # validations in a row that must meet all conditions; 1 stops at the first
+# Validate in a separate process. The training continues and polls for the verdict while the previous
+# validation did not meet the conditions. If it did, this one may end the training, which then
+# waits for the verdict: a validation next to a training is 2-4 times slower.
+# Needs UniLab >= 1.7.3 (should_stop); otherwise validates synchronously.
+asynchronous: true

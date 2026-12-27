@@ -1,0 +1,217 @@
+# @package kinematic.method
+name: lean_ik
+
+# Runtime
+solver: cuda_active
+gpu_device: cuda:0
+
+# Input selection and resampling
+component_names: null  # null: the hands the task uses
+representation_entry: auto
+# Linearly resample the inputs to target_fps (keeping the last source sample); false solves on
+# the input timestamps. Downstream, action and RL read the reference at 30 Hz.
+interpolate_input: true
+target_fps: 120.0
+
+# Base pose selection for D01-W whole-body IK
+base_pose:
+  # Face perpendicular to the widest wrist pair and step back from the median wrist midpoint.
+  distance_m: 0.4
+  search_enabled: false
+  # Total trajectory solve attempts, including retries with tighter penetration tolerance.
+  max_attempts: 2
+
+  # Optional candidate search (search_enabled=true).
+  device: cuda  # CUDA fits candidates in batches. CPU fits them serially in MuJoCo.
+  # Generate candidates from distances and yaw offsets. Fit both wrists on evenly sampled frames.
+  distances_m: [0.35, 0.50, 0.65]
+  yaw_offsets_deg: [-20, 0, 20]
+  uniform_samples: 7
+
+  # During wrist fitting, penalize deviations from the neutral torso and arm poses.
+  fit_iterations: 12
+  wrist_orientation_scale_m_per_rad: 0.12
+  torso_neutral_weight: 0.012
+  arm_neutral_weight: 0.0001
+
+  # Rank candidates by worst-frame wrist errors, torso deviation and arm joint limit margins.
+  worst_frame_fraction: 0.25
+  torso_score_weight: 0.04
+  arm_margin_score_weight: 0.01
+  arm_margin_rad: 0.1
+
+# D01-W hard constraint: fix the torso at its reference pose.
+lock_torso: false
+
+# Costs per frame. Weights of 0.002 are comparable to a 1 cm index fingertip position error.
+objective:
+  # D01-W only: squared deviation from the torso reference and the neutral arm pose.
+  # Only listed groups contribute (body, arm, fingers).
+  posture:
+    weights:
+      body: 0.2
+      arm: 0.002
+
+  # Squared hinge inside a buffer at each limit of the revolute joints in the listed groups.
+  joint_limit_penalty:
+    enabled: true
+    # Cost per joint at the limit.
+    weights:
+      arm: 0.002
+    # Buffer width = min(range_fraction * joint range, max_margin_rad).
+    range_fraction: 0.10
+    max_margin_rad: 0.15
+
+  # Joint motion is divided by the robot's joint_scales.kinematic_retarget scales (per-joint
+  # units); time enters only through these weights, so they do not depend on target_fps.
+  temporal_smoothing:
+    # Frame 0: squared deviation from the start pose (neutral pose, arms fitted to the first
+    # wrist targets). A weak anchor, not a motion term.
+    first_frame: 0.001
+    # Squared joint velocity (s^2), with the sequential_ / full_traj_velocity scales.
+    # 3.4722e-5 = 0.5 per frame at 120 fps. The sequential pass anchors to the solved previous
+    # frame (a one-sided lag); the whole-trajectory optimization is symmetric.
+    velocity: 3.4722e-5
+    # Whole-trajectory optimization only: squared joint acceleration (s^4) per finger joint.
+    # The robot's full_traj_acceleration scales are relative to fingers = 1.0; robots
+    # without them skip the term.
+    acceleration: 1.25e-8
+
+  # Tracking of the MANO21 keypoints: hand shape (hand_hand), absolute position (hand_abs_pos)
+  # and optional object-surface distance (hand_obj_surface).
+  geometry:
+    weight: 210.0
+    # Both hands share one node weight budget; each node's three term weights are normalized.
+    node_weighting:
+      enabled: true
+      # distance_weighting or manual. Disabled, all nodes weigh the same.
+      mode: manual
+      # Decay rate and minimum multiplier for distance_weighting.
+      decay_per_m: 30.0
+      min_multiplier: 0.1
+      # manual: both hands use these 21 relative weights directly.
+      manual_weights:
+        wrist: ${oc.select:robot.kinematic_retarget.manual_weights.wrist,0.1}
+        thumb_cmc: 0.0
+        thumb_mcp: 0.0
+        thumb_ip: 0.0
+        thumb_tip: 1.0
+        index_mcp: 0.0
+        index_pip: 0.0
+        index_dip: 0.0
+        index_tip: 1.0
+        middle_mcp: 0.0
+        middle_pip: 0.0
+        middle_dip: 0.0
+        middle_tip: 1.0
+        ring_mcp: 0.0
+        ring_pip: 0.0
+        ring_dip: 0.0
+        ring_tip: 1.0
+        pinky_mcp: 0.0
+        pinky_pip: 0.0
+        pinky_dip: 0.0
+        pinky_tip: 1.0
+
+    term_weighting:
+      # a weights hand_hand, b weights hand_abs_pos, and c scales surface activation.
+      # Set c to zero to disable the surface cost for that group.
+      # Each field falls back to its default when omitted from robot.kinematic_retarget.term_weighting.
+      wrist:
+        a: ${oc.select:robot.kinematic_retarget.term_weighting.wrist.a,1.0}
+        b: ${oc.select:robot.kinematic_retarget.term_weighting.wrist.b,1.0}
+        c: ${oc.select:robot.kinematic_retarget.term_weighting.wrist.c,0.0}
+        x_thres_m: ${oc.select:robot.kinematic_retarget.term_weighting.wrist.x_thres_m,0.02}
+        sigma_m: ${oc.select:robot.kinematic_retarget.term_weighting.wrist.sigma_m,0.02}
+      thumb:
+        a: ${oc.select:robot.kinematic_retarget.term_weighting.thumb.a,0.3}
+        b: ${oc.select:robot.kinematic_retarget.term_weighting.thumb.b,1.0}
+        c: ${oc.select:robot.kinematic_retarget.term_weighting.thumb.c,0.0}
+        x_thres_m: ${oc.select:robot.kinematic_retarget.term_weighting.thumb.x_thres_m,0.02}
+        sigma_m: ${oc.select:robot.kinematic_retarget.term_weighting.thumb.sigma_m,0.02}
+      index:
+        a: ${oc.select:robot.kinematic_retarget.term_weighting.index.a,1.0}
+        b: ${oc.select:robot.kinematic_retarget.term_weighting.index.b,1.0}
+        c: ${oc.select:robot.kinematic_retarget.term_weighting.index.c,0.0}
+        x_thres_m: ${oc.select:robot.kinematic_retarget.term_weighting.index.x_thres_m,0.02}
+        sigma_m: ${oc.select:robot.kinematic_retarget.term_weighting.index.sigma_m,0.02}
+      middle:
+        a: ${oc.select:robot.kinematic_retarget.term_weighting.middle.a,1.0}
+        b: ${oc.select:robot.kinematic_retarget.term_weighting.middle.b,1.0}
+        c: ${oc.select:robot.kinematic_retarget.term_weighting.middle.c,0.0}
+        x_thres_m: ${oc.select:robot.kinematic_retarget.term_weighting.middle.x_thres_m,0.02}
+        sigma_m: ${oc.select:robot.kinematic_retarget.term_weighting.middle.sigma_m,0.02}
+      ring:
+        a: ${oc.select:robot.kinematic_retarget.term_weighting.ring.a,1.0}
+        b: ${oc.select:robot.kinematic_retarget.term_weighting.ring.b,1.0}
+        c: ${oc.select:robot.kinematic_retarget.term_weighting.ring.c,0.0}
+        x_thres_m: ${oc.select:robot.kinematic_retarget.term_weighting.ring.x_thres_m,0.02}
+        sigma_m: ${oc.select:robot.kinematic_retarget.term_weighting.ring.sigma_m,0.02}
+      pinky:
+        a: ${oc.select:robot.kinematic_retarget.term_weighting.pinky.a,1.0}
+        b: ${oc.select:robot.kinematic_retarget.term_weighting.pinky.b,0.3}
+        c: ${oc.select:robot.kinematic_retarget.term_weighting.pinky.c,0.0}
+        x_thres_m: ${oc.select:robot.kinematic_retarget.term_weighting.pinky.x_thres_m,0.02}
+        sigma_m: ${oc.select:robot.kinematic_retarget.term_weighting.pinky.sigma_m,0.02}
+
+# Collision constraints (robot-object, robot-self, hand-hand) and the GPU feasibility check
+collision_detection_threshold_m: 0.1
+penetration_tolerance_m: 0.002
+gpu_feasibility_iterations: 30
+gpu_feasibility_tolerance_m: 0.0000001
+
+# Solve 1/3: first frame
+# Two stages with the same first_frame anchor: a warm start without robot-object collisions,
+# then the solve with all collision constraints.
+first_frame_two_stage: true
+# SQP iteration limit per stage when the first-frame trust region is disabled.
+first_frame_iterations: 50
+first_frame_trust_region:
+  enabled: true
+  # The radius multiplier starts at 1. The step scales below apply to translation and rotation.
+  translation_step_m: 0.01
+  angular_step_rad: 0.1
+  max_radius: 2.0
+  # Maximum QP attempts per stage, including rejected steps.
+  max_iterations: 300
+  # Exact penalty on the largest collision violation (m); intermediate steps allow slack.
+  collision_penalty: 1000.0
+  step_tolerance: 0.001
+  cost_tolerance: 0.00000001
+
+# Solve 2/3: later frames in sequence, each from the previous one
+# SQP steps per frame when joint_optimization is disabled (else serial_iterations).
+later_frame_iterations: 10
+
+# Solve 3/3: SQP over all frames jointly, from the feasible sequential solution
+joint_optimization:
+  enabled: true
+  # SQP steps per later frame in the sequential pass that seeds this optimization.
+  serial_iterations: 1
+  max_iterations: 40
+  # Stop when the objective decrease over the last three accepted iterations is below this.
+  cost_tolerance: 0.05
+  batch_size: 1024
+  trust_region:
+    # Per-frame step limit = radius x robot.joint_scales.kinematic_retarget.full_traj_step.
+    # Equal radii fix the radius; initial_radius = max_radius caps expansion.
+    initial_radius: 1.0
+    min_radius: 0.25
+    max_radius: 2.0
+    # Expand when the actual-to-predicted reduction ratio exceeds expand_ratio and the full step
+    # uses at least boundary_fraction of the radius.
+    expand_ratio: 0.75
+    boundary_fraction: 0.8
+    expand_factor: 2.0
+    # Shrink a frame's radius when the ratio is below shrink_ratio, the predicted reduction is
+    # not positive, or the frame's step was cut back.
+    shrink_ratio: 0.25
+    shrink_factor: 0.5
+    # After a rejected SQP attempt, multiply each frame's radius by this factor before retrying.
+    rejection_factor: 0.25
+
+# MuJoCo penetration check over the full solved trajectory. When enabled, a violation keeps the
+# base, tightens the GPU tolerance, and retries up to base_pose.max_attempts solves.
+native_penetration_check: false
+# Allowed margin as a fraction of penetration_tolerance_m (2 mm tolerance: 2.2 mm limit).
+native_penetration_slack_ratio: 0.1

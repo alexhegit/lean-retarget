@@ -1,0 +1,21 @@
+# @package _global_
+# A robot, its wrist calibration and its contact mapping.
+defaults:
+  - common
+  - /robot: vw_free_sharpa_wave
+  - _self_
+
+command: view_robot
+
+visualization:
+  # The first page: keypoint overlays the calibrated hands; contact places them side by side.
+  mode: keypoint
+  # null saves the contact mapping to the file of the robot that Hydra selected.
+  contact_mapping_config_path: null
+
+  # The licensed MANO models for the human hand. null: only the robot.
+  mano_assets_root: ${oc.env:LEANRETARGET_MANO_ASSETS_ROOT,null}
+  # true: the middle finger keeps the MANO zero pose and the segments of the other three fingers are
+  # parallel to it; the thumb is unchanged. false: the original spread pose.
+  mano_fingers_together: ${oc.select:robot.representations.urdf.semantics.mano_fingers_together,true}
+  mano_shape_betas: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]

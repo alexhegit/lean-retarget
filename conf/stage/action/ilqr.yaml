@@ -1,0 +1,23 @@
+# @package action.method
+# Whole-trajectory iLQR on compiled CPU kernels, without contacts.
+name: ilqr
+
+iterations: 2
+# Position tracking per finger joint and rad^2; robot.joint_scales.action_retarget_position
+# gives every other DOF's scale relative to fingers = 1.0.
+joint_position_weight: 9.090909090909091e-4  # 0.02 / 22
+# Velocity tracking per finger joint and (rad/s)^2, relative scales from
+# robot.joint_scales.action_retarget_velocity. The former 1e-5 averaged over 56 DOFs.
+joint_velocity_weight: 1.7857142857142858e-7  # 1e-5 / 56
+# Multiplier on the final tracking sample, not a separate terminal objective.
+terminal_weight: 1.0
+# Control-target smoothing, per finger joint; robot scales are relative to fingers = 1.0.
+control_acceleration_weight: 2.5e-8
+regularization: 1.0e-4
+min_regularization: 1.0e-8
+max_regularization: 1.0e8
+regularization_retries: 6
+line_search_steps: 8
+relative_tolerance: 1.0e-6
+# hand: keep each hand coupled; finger: approximate per-finger blocks (faster on Sharpa).
+backward_blocks: hand

@@ -1,0 +1,5 @@
+# @package _global_
+# Where every viewer opens its page. 0.0.0.0 makes it reachable from outside a container.
+visualization:
+  host: 127.0.0.1
+  port: 17831

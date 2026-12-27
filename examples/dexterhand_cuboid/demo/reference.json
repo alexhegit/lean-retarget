@@ -1,0 +1,175 @@
+{
+  "dataset": "dexterhand",
+  "profile": "Cuboid_00_16200",
+  "task": {
+    "hand_sides": [
+      "left"
+    ]
+  },
+  "reference_hz": 30.0,
+  "duration_s": 19.966666666666665,
+  "coordinates": {
+    "units": "metres",
+    "quaternion": "wxyz",
+    "up": "+z",
+    "source_to_benchmark": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        -1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        -1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "quaternion_convention": "wxyz-unit-continuous-v1",
+  "mano": {
+    "convention": "h2r-mano-v1",
+    "sides": [
+      "left"
+    ],
+    "tip_vertex_ids": [
+      744,
+      320,
+      443,
+      554,
+      671
+    ],
+    "left_shapedirs_x_mirrored": false,
+    "joint_order": "MANO 16 + thumb/index/middle/ring/little tips",
+    "source": "Left hand only: 45 axis-angle finger coefficients with a flat mean; vertices with zero global orientation and translation rotated about the source origin, then translated",
+    "assets": [
+      {
+        "name": "MANO_LEFT.pkl",
+        "sha256": "c4022f7083f2ca7c78b2b3d595abbab52debd32b09d372b16923a801f0ea6a30"
+      },
+      {
+        "name": "MANO_RIGHT.pkl",
+        "sha256": "45d60aa3b27ef9107a7afd4e00808f307fd91111e1cfa35afd5c4a62de264767"
+      }
+    ]
+  },
+  "object_geometry": {
+    "part_order": [
+      "cuboid"
+    ],
+    "object_scales": {
+      "cuboid": 1.0
+    }
+  },
+  "sampling": {
+    "endpoint_policy": "floor_uniform_v1",
+    "interpolation": "linear_and_so3",
+    "source_start_time_s": 270.0,
+    "source_duration_s": 19.98333333333335,
+    "output_duration_s": 19.966666666666665,
+    "omitted_tail_s": 0.016666666666683483
+  },
+  "processing": {
+    "version": "h2r-processing-v1",
+    "reference_variant": "unfiltered"
+  },
+  "source": {
+    "dataset_revision": "b396b1356f2c786054e41391291172cf5d1e960d",
+    "subject": null,
+    "sequence": "Cuboid_00",
+    "object": "Cuboid_00",
+    "source_frame_range": [
+      16200,
+      17400
+    ],
+    "source_frame_count": 28419,
+    "source_hz": 60.0,
+    "frame_convention": {
+      "source": "60 Hz release, zero-based frames; official smoothing and interpolation of the 20 Hz reconstruction",
+      "native_20hz": "60 Hz frame 3k is 20 Hz frame k; frames in the window: [5400, 5800)",
+      "native_20hz_frame_range": [
+        5400,
+        5800
+      ],
+      "index_init_frame": [
+        0,
+        3999
+      ],
+      "segment_start": 3999,
+      "clock_basis": "metadata fps; official visualize.py at 2408390de29298f391400ebd545ff8ded9fa9714"
+    },
+    "object_selection": {
+      "source_ids": [
+        "Cuboid_00"
+      ],
+      "retained_source_ids": [
+        "Cuboid_00"
+      ],
+      "excluded_source_ids": [],
+      "interaction_source_ids": [
+        "Cuboid_00"
+      ],
+      "environment_source_ids": []
+    },
+    "coordinates": {
+      "units": "metres",
+      "quaternion": "wxyz",
+      "source_up": "-z",
+      "benchmark_up": "+z",
+      "benchmark_to_source": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          -1.0,
+          -0.0,
+          -0.0
+        ],
+        [
+          -0.0,
+          -0.0,
+          -1.0,
+          -0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "object_geometry": {
+      "source_ids": {
+        "cuboid": "Cuboid_00"
+      },
+      "mesh_unit_to_m": 1.0,
+      "primitive": {
+        "object_class": "Cuboid",
+        "size_m": [
+          0.15,
+          0.04,
+          0.04
+        ],
+        "convention": "official visualize.py at 2408390de29298f391400ebd545ff8ded9fa9714; axis along local Y"
+      }
+    }
+  }
+}

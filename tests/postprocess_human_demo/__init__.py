@@ -1,0 +1,1 @@
+"""Postprocessing adapter tests."""

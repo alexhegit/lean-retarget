@@ -1,0 +1,28 @@
+{
+  "source_obj": "oakink2:object_repair/align_ds/O02@0202@00001/model.obj",
+  "source_obj_sha256": "765d3139d42fb14829dd22cba4c6b6c83f37f5040fb8b6f86e3b8c9c6386d438",
+  "source_flags": [
+    "NO_TEXTURE",
+    "TRANSPARENT"
+  ],
+  "has_source_material": false,
+  "has_vertex_colors": false,
+  "status": "untextured",
+  "reason": "NO_TEXTURE",
+  "format": "h2r-mesh-appearance-v1",
+  "mesh_sha256": "f15d727401b161f91d6133f72dd7b3881e2c639c79ba90eb43236c9c35d7b2ee",
+  "unit_to_m": 1.0,
+  "display_material": {
+    "specular": 0.85,
+    "shininess": 0.8,
+    "reflectance": 0.0,
+    "rgba": [
+      0.82,
+      0.92,
+      0.96,
+      0.38
+    ],
+    "basis": "Pale blue-gray translucent glass approximation for a test tube marked NO_TEXTURE and TRANSPARENT; not a measured source color or refraction model."
+  },
+  "display_material_source": "benchmark_authored"
+}

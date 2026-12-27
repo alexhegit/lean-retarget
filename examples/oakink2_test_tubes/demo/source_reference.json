@@ -1,0 +1,558 @@
+{
+  "format": "h2r-oakink2-source-v1",
+  "dataset": "oakink2",
+  "seq_key": "scene_03__A004/seq__30dbe27df1594aeb88dc__2023-04-26-19-57-17",
+  "dataset_revision": "21705616140d726607027e70d58b7837f442ffd8",
+  "status": "reference_only",
+  "subject": "scene_03__A004",
+  "sequence": "seq__30dbe27df1594aeb88dc__2023-04-26-19-57-17",
+  "object": "scene",
+  "source_frame_range": [
+    6432,
+    7353
+  ],
+  "source_frame_count": 14793,
+  "stop_exclusive": true,
+  "source_hz": 120,
+  "reference_hz": 120,
+  "duration_s": 7.666666666666667,
+  "speed": 1.0,
+  "coordinates": {
+    "units": "metres",
+    "quaternion": "wxyz",
+    "source_up": "+y",
+    "benchmark_up": "+z",
+    "source_to_benchmark": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        -1.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "benchmark_to_source": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        -0.0,
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "mano": {
+    "convention": "h2r-mano-v1",
+    "sides": [
+      "left",
+      "right"
+    ],
+    "tip_vertex_ids": [
+      744,
+      320,
+      443,
+      554,
+      671
+    ],
+    "left_shapedirs_x_mirrored": false,
+    "joint_order": "MANO 16 + thumb/index/middle/ring/little tips",
+    "source": "16 wxyz rotations with a flat mean; wrist translation"
+  },
+  "object_geometry": {
+    "part_order": [
+      "O02@0011@00003",
+      "O02@0202@00001",
+      "O02@0202@00002",
+      "O02@0204@00001"
+    ],
+    "mesh_unit_to_m": 1.0,
+    "source_ids": {
+      "O02@0011@00003": "O02@0011@00003",
+      "O02@0202@00001": "O02@0202@00001",
+      "O02@0202@00002": "O02@0202@00002",
+      "O02@0204@00001": "O02@0204@00001"
+    }
+  },
+  "program": {
+    "task_target": "Mix liquid.",
+    "program_info": {
+      "((1104, 1585), None)": {
+        "primitive": "rearrange",
+        "obj_list": [
+          "O02@0011@00003"
+        ],
+        "interaction_mode": "lh_main",
+        "primitive_lh": "rearrange",
+        "primitive_rh": null,
+        "obj_list_lh": [
+          "O02@0011@00003"
+        ],
+        "obj_list_rh": null
+      },
+      "((1585, 2489), None)": {
+        "primitive": "hold",
+        "obj_list": [
+          "O02@0011@00003"
+        ],
+        "interaction_mode": "lh_main",
+        "primitive_lh": "hold",
+        "primitive_rh": null,
+        "obj_list_lh": [
+          "O02@0011@00003"
+        ],
+        "obj_list_rh": null
+      },
+      "(None, (1837, 2489))": {
+        "primitive": "remove_from_test_tube_rack",
+        "obj_list": [
+          "O02@0202@00002"
+        ],
+        "interaction_mode": "rh_main",
+        "primitive_lh": null,
+        "primitive_rh": "remove_from_test_tube_rack",
+        "obj_list_lh": null,
+        "obj_list_rh": [
+          "O02@0202@00002"
+        ]
+      },
+      "((2489, 4415), (2489, 4471))": {
+        "primitive": "pour_in_lab",
+        "obj_list": [
+          "O02@0011@00003",
+          "O02@0202@00002"
+        ],
+        "interaction_mode": "lh_main",
+        "primitive_lh": "pour_in_lab",
+        "primitive_rh": "hold",
+        "obj_list_lh": [
+          "O02@0011@00003"
+        ],
+        "obj_list_rh": [
+          "O02@0202@00002"
+        ]
+      },
+      "(None, (4471, 5403))": {
+        "primitive": "hold",
+        "obj_list": [
+          "O02@0202@00002"
+        ],
+        "interaction_mode": "rh_main",
+        "primitive_lh": null,
+        "primitive_rh": "hold",
+        "obj_list_lh": null,
+        "obj_list_rh": [
+          "O02@0202@00002"
+        ]
+      },
+      "((4847, 5403), None)": {
+        "primitive": "remove_from_test_tube_rack",
+        "obj_list": [
+          "O02@0202@00001"
+        ],
+        "interaction_mode": "lh_main",
+        "primitive_lh": "remove_from_test_tube_rack",
+        "primitive_rh": null,
+        "obj_list_lh": [
+          "O02@0202@00001"
+        ],
+        "obj_list_rh": null
+      },
+      "((5403, 6432), (5403, 6432))": {
+        "primitive": "pour_in_lab",
+        "obj_list": [
+          "O02@0202@00001",
+          "O02@0202@00002"
+        ],
+        "interaction_mode": "rh_main",
+        "primitive_lh": "hold",
+        "primitive_rh": "pour_in_lab",
+        "obj_list_lh": [
+          "O02@0202@00001"
+        ],
+        "obj_list_rh": [
+          "O02@0202@00002"
+        ]
+      },
+      "((6432, 7353), (6432, 7353))": {
+        "primitive": "swap",
+        "obj_list": [
+          "O02@0202@00001",
+          "O02@0202@00002"
+        ],
+        "interaction_mode": "bh_main",
+        "primitive_lh": "swap",
+        "primitive_rh": "swap",
+        "obj_list_lh": [
+          "O02@0202@00001"
+        ],
+        "obj_list_rh": [
+          "O02@0202@00002"
+        ]
+      },
+      "((7353, 8718), (7353, 8718))": {
+        "primitive": "pour_in_lab",
+        "obj_list": [
+          "O02@0202@00002",
+          "O02@0202@00001"
+        ],
+        "interaction_mode": "rh_main",
+        "primitive_lh": "hold",
+        "primitive_rh": "pour_in_lab",
+        "obj_list_lh": [
+          "O02@0202@00002"
+        ],
+        "obj_list_rh": [
+          "O02@0202@00001"
+        ]
+      },
+      "((8718, 9623), (8718, 9623))": {
+        "primitive": "hold",
+        "obj_list": [
+          "O02@0202@00001",
+          "O02@0202@00002"
+        ],
+        "interaction_mode": "bh_main",
+        "primitive_lh": "hold",
+        "primitive_rh": "hold",
+        "obj_list_lh": [
+          "O02@0202@00002"
+        ],
+        "obj_list_rh": [
+          "O02@0202@00001"
+        ]
+      },
+      "((9623, 10791), (9623, 10791))": {
+        "primitive": "pour_in_lab",
+        "obj_list": [
+          "O02@0202@00001",
+          "O02@0202@00002"
+        ],
+        "interaction_mode": "rh_main",
+        "primitive_lh": "hold",
+        "primitive_rh": "pour_in_lab",
+        "obj_list_lh": [
+          "O02@0202@00001"
+        ],
+        "obj_list_rh": [
+          "O02@0202@00002"
+        ]
+      },
+      "((10791, 11520), (10791, 11520))": {
+        "primitive": "pour_in_lab",
+        "obj_list": [
+          "O02@0202@00001",
+          "O02@0202@00002"
+        ],
+        "interaction_mode": "lh_main",
+        "primitive_lh": "pour_in_lab",
+        "primitive_rh": "hold",
+        "obj_list_lh": [
+          "O02@0202@00001"
+        ],
+        "obj_list_rh": [
+          "O02@0202@00002"
+        ]
+      },
+      "((11520, 12072), None)": {
+        "primitive": "place_on_test_tube_rack",
+        "obj_list": [
+          "O02@0202@00001"
+        ],
+        "interaction_mode": "lh_main",
+        "primitive_lh": "place_on_test_tube_rack",
+        "primitive_rh": null,
+        "obj_list_lh": [
+          "O02@0202@00001"
+        ],
+        "obj_list_rh": null
+      },
+      "(None, (11520, 12212))": {
+        "primitive": "hold",
+        "obj_list": [
+          "O02@0202@00002"
+        ],
+        "interaction_mode": "rh_main",
+        "primitive_lh": null,
+        "primitive_rh": "hold",
+        "obj_list_lh": null,
+        "obj_list_rh": [
+          "O02@0202@00002"
+        ]
+      },
+      "((12320, 13017), (12212, 13017))": {
+        "primitive": "pour_in_lab",
+        "obj_list": [
+          "O02@0011@00003",
+          "O02@0202@00002"
+        ],
+        "interaction_mode": "rh_main",
+        "primitive_lh": "hold",
+        "primitive_rh": "pour_in_lab",
+        "obj_list_lh": [
+          "O02@0011@00003"
+        ],
+        "obj_list_rh": [
+          "O02@0202@00002"
+        ]
+      },
+      "(None, (13017, 13757))": {
+        "primitive": "hold",
+        "obj_list": [
+          "O02@0202@00002"
+        ],
+        "interaction_mode": "rh_main",
+        "primitive_lh": null,
+        "primitive_rh": "hold",
+        "obj_list_lh": null,
+        "obj_list_rh": [
+          "O02@0202@00002"
+        ]
+      },
+      "((13661, 13858), None)": {
+        "primitive": "hold",
+        "obj_list": [
+          "O02@0202@00002"
+        ],
+        "interaction_mode": "lh_main",
+        "primitive_lh": "hold",
+        "primitive_rh": null,
+        "obj_list_lh": [
+          "O02@0202@00002"
+        ],
+        "obj_list_rh": null
+      },
+      "(None, (13814, 14194))": {
+        "primitive": "place_on_test_tube_rack",
+        "obj_list": [
+          "O02@0202@00002"
+        ],
+        "interaction_mode": "rh_main",
+        "primitive_lh": null,
+        "primitive_rh": "place_on_test_tube_rack",
+        "obj_list_lh": null,
+        "obj_list_rh": [
+          "O02@0202@00002"
+        ]
+      }
+    },
+    "desc_info": {
+      "((1104, 1585), None)": {
+        "seg_desc": "Rearrange the beaker from one position to another position.",
+        "seg_desc_zh": "将烧杯从一个位置移动到另一个位置。"
+      },
+      "((1585, 2489), None)": {
+        "seg_desc": "Hold the beaker to the position.",
+        "seg_desc_zh": "用手抓握烧杯并保持位置。"
+      },
+      "(None, (1837, 2489))": {
+        "seg_desc": "Remove the test tube from the rack.",
+        "seg_desc_zh": "从试管架上取下试管。"
+      },
+      "((2489, 4415), (2489, 4471))": {
+        "seg_desc": "Pour the experiment substance A from the beaker to the test tube.",
+        "seg_desc_zh": "将实验物质A从一个烧杯倒入另一个试管。"
+      },
+      "(None, (4471, 5403))": {
+        "seg_desc": "Hold the test tube to the position.",
+        "seg_desc_zh": "用手抓握试管并保持位置。"
+      },
+      "((4847, 5403), None)": {
+        "seg_desc": "Remove the test tube from the rack.",
+        "seg_desc_zh": "从试管架上取下试管。"
+      },
+      "((5403, 6432), (5403, 6432))": {
+        "seg_desc": "Pour the experiment substance A from the test tube to another test tube.",
+        "seg_desc_zh": "将实验物质A从一个试管倒入另一个另一个试管。"
+      },
+      "((6432, 7353), (6432, 7353))": {
+        "seg_desc": "swap the test tube and another test tube in hand.",
+        "seg_desc_zh": "交换手中的试管和另一个试管。"
+      },
+      "((7353, 8718), (7353, 8718))": {
+        "seg_desc": "Pour the experiment substance A from the test tube to another test tube.",
+        "seg_desc_zh": "将实验物质A从一个试管倒入另一个另一个试管。"
+      },
+      "((8718, 9623), (8718, 9623))": {
+        "seg_desc": "Hold the test tube and another test tube to the position.",
+        "seg_desc_zh": "用手抓握试管和另一个试管并保持位置。"
+      },
+      "((9623, 10791), (9623, 10791))": {
+        "seg_desc": "Pour the experiment substance A from the test tube to another test tube.",
+        "seg_desc_zh": "将实验物质A从一个试管倒入另一个另一个试管。"
+      },
+      "((10791, 11520), (10791, 11520))": {
+        "seg_desc": "Pour the experiment substance A from the test tube to another test tube.",
+        "seg_desc_zh": "将实验物质A从一个试管倒入另一个另一个试管。"
+      },
+      "((11520, 12072), None)": {
+        "seg_desc": "Place the test tube on the rack.",
+        "seg_desc_zh": "将试管放置在试管架上。"
+      },
+      "(None, (11520, 12212))": {
+        "seg_desc": "Hold the test tube to the position.",
+        "seg_desc_zh": "用手抓握试管并保持位置。"
+      },
+      "((12320, 13017), (12212, 13017))": {
+        "seg_desc": "Pour the experiment substance B from the test tube to the beaker.",
+        "seg_desc_zh": "将实验物质B从一个试管倒入另一个烧杯。"
+      },
+      "(None, (13017, 13757))": {
+        "seg_desc": "Hold the test tube to the position.",
+        "seg_desc_zh": "用手抓握试管并保持位置。"
+      },
+      "((13661, 13858), None)": {
+        "seg_desc": "Hold the test tube to the position.",
+        "seg_desc_zh": "用手抓握试管并保持位置。"
+      },
+      "(None, (13814, 14194))": {
+        "seg_desc": "Place the test tube on the rack.",
+        "seg_desc_zh": "将试管放置在试管架上。"
+      }
+    },
+    "pdg": {
+      "id_map": {
+        "(None, (1837, 2489))": 0,
+        "((2489, 4415), (2489, 4471))": 1,
+        "((4847, 5403), None)": 2,
+        "((5403, 6432), (5403, 6432))": 3,
+        "((7353, 8718), (7353, 8718))": 4,
+        "((9623, 10791), (9623, 10791))": 5,
+        "((10791, 11520), (10791, 11520))": 6,
+        "((11520, 12072), None)": 7,
+        "((12320, 13017), (12212, 13017))": 8,
+        "(None, (13814, 14194))": 9
+      },
+      "v": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "e": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          8,
+          9
+        ]
+      ]
+    },
+    "initial_condition_info": {
+      "initial_condition": [
+        "There is a beaker that contains a mixture of experiment substance A in the front area of the table.",
+        "There is a test tube rack in the front area of the table.",
+        "There is two empty test tubes on the test tube rack."
+      ],
+      "recipe": [
+        "Experiment substance A is transferred into one test tube.",
+        "Repeat pouring experiment substance A between two test tubes four times until it is fully mixed and generate experiment substance B.",
+        "Transfer the experiment substance B back into experiment substance A to generate experiment substance C."
+      ]
+    }
+  },
+  "inputs": {
+    "task_target": {
+      "path": "oakink2:program/task_target.json",
+      "sha256": "d1120ac5129805a5d1faa28919f0fbfadbd3de804f75834eedc6f35e77836404"
+    },
+    "program_info": {
+      "path": "oakink2:program/program_info/scene_03__A004++seq__30dbe27df1594aeb88dc__2023-04-26-19-57-17.json",
+      "sha256": "75c86d111b86c1cc62b94e91d8e9dd18fae1294582c2f5c5848b7a52ae673d3a"
+    },
+    "desc_info": {
+      "path": "oakink2:program/desc_info/scene_03__A004++seq__30dbe27df1594aeb88dc__2023-04-26-19-57-17.json",
+      "sha256": "3e1055964fd9126c8c418ba7e5af2f22a26a047c3e21d0f1100d7d2d10370eac"
+    },
+    "pdg": {
+      "path": "oakink2:program/pdg/scene_03__A004++seq__30dbe27df1594aeb88dc__2023-04-26-19-57-17.json",
+      "sha256": "53f74f2a338f097387b3c969d3ae97e898270cf3cd8b266228bdc7dcb6e32fc0"
+    },
+    "initial_condition_info": {
+      "path": "oakink2:program/initial_condition_info/scene_03__A004++seq__30dbe27df1594aeb88dc__2023-04-26-19-57-17.json",
+      "sha256": "8b95f4cb80ebdcf95424d7299f6534af6f8358c2847bf3a615e44620b6a4a95c"
+    },
+    "annotation": {
+      "path": "oakink2:anno_preview/scene_03__A004++seq__30dbe27df1594aeb88dc__2023-04-26-19-57-17.pkl",
+      "sha256": "181cecf5cfdfd25308dd3c127c7f9d82c273f14dd55855998ba275a6523796da"
+    }
+  },
+  "evaluation": null,
+  "task": {
+    "hand_sides": [
+      "left",
+      "right"
+    ]
+  },
+  "array_sha256": "a8c659992197a9bd5bbc97d137242b325044d8e60ef353501f76cb5dffe0e231",
+  "scope": "unfiltered native parameters; coordinates as declared in this file"
+}

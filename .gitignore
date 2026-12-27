@@ -1,0 +1,47 @@
+.venv/
+__pycache__/
+*.py[cod]
+
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.pyright/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+build/
+dist/
+*.egg-info/
+
+# Licensed and generated benchmark data must remain outside version control.
+/data/
+/artifacts/
+/backups/
+/temps/
+/local/
+
+# Local secrets and machine-specific configuration stay outside Git.
+/.env
+/.env.*
+!/.env.example
+
+# Root-level experiment-tracker state is generated.
+/wandb/
+/numerical_failures/
+
+# Operating-system and editor state.
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Hydra records composed configs and task logs in per-run output directories.
+/outputs/
+# The shared run root may be a directory or a symlink.
+/runs
+
+# MuJoCo may emit this diagnostic file in the repository working directory.
+MUJOCO_LOG.TXT

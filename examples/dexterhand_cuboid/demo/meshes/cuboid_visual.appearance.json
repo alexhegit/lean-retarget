@@ -1,0 +1,10 @@
+{
+  "format": "h2r-mesh-appearance-v1",
+  "source_npz_sha256": "5afd9358eeec49bd9ee2aaacca64bf68e23164ddbbf6ad4d53e439f26d0987b3",
+  "mesh_sha256": "c9db4f79986b16d316d3cd4a19fc4b066f0fb1b70302cfb2728f7b655dce70f3",
+  "unit_to_m": 1.0,
+  "status": "untextured",
+  "has_source_material": false,
+  "has_vertex_colors": false,
+  "reason": "Primitive generated from DexterHand metadata; the release has no object appearance"
+}

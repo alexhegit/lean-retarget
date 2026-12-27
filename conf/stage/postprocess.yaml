@@ -1,0 +1,29 @@
+# @package _global_
+command: postprocess
+
+artifact_input:
+  path: ???
+  store_mismatch_policy: copy
+
+postprocess:
+  # Hands to keep; null keeps all of them.
+  hand_sides: null
+
+  # Candidate points sampled on the surface of each rigid part.
+  candidate_count_per_part: 512
+  # Tracking points of each part, chosen from the candidates by farthest point sampling.
+  tracking_count: 25
+
+  contacts:
+    # The default recipe (Lean IK, iLQR, RL tracking) does not use human contact; enable it for
+    # the contact event and distance rewards.
+    enabled: false
+    # Processes for the extraction. They split the frames into blocks, which changes neither the
+    # sampling nor the result.
+    workers: 1
+    mano_assets_root: ${oc.env:LEANRETARGET_MANO_ASSETS_ROOT,null}
+    sample_spacing_m: 0.002
+    contact_threshold_m: 0.005
+
+artifact:
+  root: ${hydra:runtime.output_dir}/artifacts

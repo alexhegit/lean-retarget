@@ -1,0 +1,19 @@
+# @package _global_
+defaults:
+  - /robot: vw_free_sharpa_wave
+  - /stage/action: ilqr
+  - _self_
+
+command: action
+
+action:
+  control_dt_s: 0.03333333333333333
+  sim_dt_s: ${leanretarget_sim_dt:${robot.sim_hz}}
+  max_control_ticks: null
+
+artifact_input:
+  path: ???
+  store_mismatch_policy: copy
+
+artifact:
+  root: ${hydra:runtime.output_dir}/artifacts

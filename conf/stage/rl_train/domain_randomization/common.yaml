@@ -1,0 +1,46 @@
+# @package rl_train.domain_randomization
+# Fields shared by both presets: when to sample, which joint groups, and the timing of forces.
+# narrow.yaml and wide.yaml spell out `enabled` and every range of each term; no ranges here.
+# init: once per environment, kept across episodes; reset: every episode; step: every control step.
+observation_noise:
+  schedule: step
+observation_bias:
+  schedule: reset
+observation_lag:
+  schedule: reset  # init / reset; applied at every step, a fractional lag does not mean resampling
+  groups: [object, wrist, hand]
+action_lag:
+  schedule: step
+material:
+  schedule: init  # physical terms support init / reset
+object_mass:
+  schedule: init
+object_com:
+  schedule: init
+actuator_gains:
+  schedule: init
+joint_damping:
+  schedule: init
+  groups: [wrist, hand]
+joint_armature:
+  schedule: init
+  groups: [wrist, hand]
+joint_frictionloss:
+  schedule: init
+  groups: [wrist, hand]
+# The objects can be disturbed in two ways. Both set an acceleration (g = 9.81 m/s^2), which the mass
+# and the inertia of the object turn into a force and a torque.
+# Occasional strong push: lasts duration_steps, then pauses for interval_s.
+object_push:
+  schedule: step  # force and torque share one clock and are sampled when a push starts
+  # true: skip a push (force and torque) if any body of the object touches the table or a static
+  #   support when it starts; the next one keeps its interval. false: always apply it, and do not
+  #   register the object-support contact sensors.
+  only_when_lifted: true
+  # null: the root body of the object; or the name of a body in its source asset.
+  body_name: null
+  interval_s: [1.0, 5.0]  # pause between two pushes
+  duration_steps: 1  # control steps; 1/30 s by default
+# Small disturbance without pauses: a new random force and torque at every control step.
+object_continuous_disturbance:
+  schedule: step  # acts on the root body of each object

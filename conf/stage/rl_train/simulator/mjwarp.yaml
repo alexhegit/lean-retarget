@@ -1,0 +1,9 @@
+# @package rl_train.simulator
+sim_backend: mjwarp
+device: ${oc.env:LEANRETARGET_RETARGET_DEVICE,cuda:0}
+# Constraint rows of each world. With UniSim's default of 512, about 12.7 worlds overflowed nefc at
+# every step of the tracking task: constraints are dropped silently, and resets dump
+# numerical_failures. Used by the training and its scene check. mjwarp_nconmax is not set and keeps
+# UniSim's default of 512; add it with +rl_train.simulator.mjwarp_nconmax=... if needed.
+# Scenes with condim 6 may need a larger njmax, for example 2048.
+mjwarp_njmax: 1024

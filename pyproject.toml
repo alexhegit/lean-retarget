@@ -1,0 +1,67 @@
+[project]
+name = "leanretarget"
+version = "1.0.0"
+description = "LeanRetarget: human-to-robot motion retargeting and controller training"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "scipy>=1.15,<2",
+    "unilab[mujoco,mjwarp,unirl]==1.7.3; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "torch==2.9.0+cu128; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "h2r-io",
+]
+
+# chumpy and manotorch, for contacts and the MANO viewer, are not listed: their old setup.py
+# needs --no-build-isolation and --no-deps, see docs/install.md.
+
+[project.scripts]
+leanretarget = "leanretarget.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.11.32,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.408",
+    "pytest",
+    "pytest-cov",
+    "ruff",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+h2r-io = { git = "https://github.com/DexRetargetBench/h2r-bench.git", subdirectory = "packages/h2r-io", tag = "h2r-io-v0.2.0" }
+
+[tool.uv]
+exclude-dependencies = ["torchvision"]
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+required-environments = [
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--tb=short"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W"]
+
+[tool.pyright]
+pythonVersion = "3.11"
+venvPath = "."
+venv = ".venv"
+include = ["src/leanretarget", "tests"]
+reportMissingImports = "warning"
+reportMissingModuleSource = "none"

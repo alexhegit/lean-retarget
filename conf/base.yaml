@@ -1,0 +1,16 @@
+defaults:
+  - _self_
+
+seed: 42
+
+# The robot, objects and contact parameters come from h2r. Only explicit local experiment
+# overrides belong here; they apply to the simulators of action retargeting and training.
+scene_physics:
+  position_actuator_overrides: []
+  robot: {}
+
+hydra:
+  run:
+    dir: ${leanretarget_run_dir:${command}}
+  job:
+    chdir: false

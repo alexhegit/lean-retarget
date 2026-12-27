@@ -1,0 +1,374 @@
+# @package _global_
+# RL training. Settings by owner:
+#   robot: robot differences, projected from the top-level robot config (conf/robot/<id>.yaml)
+#   task: task MDP (reference, simulation clock, action, observation, reward, termination);
+#     table geometry and collision follow the h2r task
+#   reset: training distribution
+#   visuals / recording: appearance and videos; not part of formal h2r metrics
+# The files of rl_train/ add simulator, training (the learner), domain_randomization and
+# early_stopping. Choose another one with, for example, stage/rl_train/domain_randomization=wide.
+defaults:
+  - /robot: vw_free_sharpa_wave
+  - /stage/rl_train/simulator: mjwarp  # or mujoco
+  - /stage/rl_train/training: flashsac
+  # narrow (training speed first) or wide (meant for real robots; sim-to-real untested)
+  - /stage/rl_train/domain_randomization: narrow
+  # first_hit: stop at the second qualifying validation in a row; plateau: until the AUC levels off
+  - /stage/rl_train/early_stopping: first_hit
+  - _self_
+
+command: rl_train
+
+artifact_input:
+  path: ???
+  store_mismatch_policy: copy
+
+artifact:
+  root: ${hydra:runtime.output_dir}/artifacts
+
+rl_train:
+  # Requires a top-level robot selection; target-acceleration normalization reads
+  # robot.joint_scales.rl_target_acceleration at startup.
+  robot:
+    robot_id: ${robot.name}
+    # Null for a robot that cannot be trained; the training then says so.
+    joint_scales: ${oc.select:robot.joint_scales.rl_action_residual,null}
+  task:
+    # Consume the whole input by default; sequence crops are explicit overrides at launch.
+    source_window:
+      start_s: null
+      end_s: null
+    reference:
+      task_fps: 30.0
+    environment:
+      sim_dt_s: ${leanretarget_sim_dt:${robot.sim_hz}}
+      control_decimation: ${leanretarget_decimation:${.sim_dt_s},${..reference.task_fps}}
+      # null: derive the episode limit from the control steps of the final reference.
+      episode_seconds: null
+      contact_sensor:
+        # false: reuse contacts from before the last physics substep integrates
+        #   (about 8.33 ms early at 120 Hz).
+        # true: run one extra forward before reading, refreshing events, distances, forces and
+        #   the checks that use them.
+        extra_forward: false
+    control:
+      # Per-joint residual scales live in robot.joint_scales.rl_action_residual.
+      # joint_position_residual (the only mode): action base plus clipped residuals.
+      mode: joint_position_residual
+      # First-order EMA on the sent (composed and limited) joint targets, one update per
+      # policy step: alpha = 1 - exp(-2 pi cutoff_hz / task_fps). Arm and fingers are
+      # independent; pose wrists are smoothed in their tangent space. The actor's
+      # raw_action_history keeps the unfiltered outputs. robot.rl_target_lpf.{arm_hz,
+      # fingers_hz} overrides the default cutoffs.
+      target_lpf:
+        arm:
+          enabled: false
+          cutoff_hz: ${oc.select:robot.rl_target_lpf.arm_hz,10.0}
+        fingers:
+          enabled: false
+          cutoff_hz: ${oc.select:robot.rl_target_lpf.fingers_hz,5.0}
+    observation:
+      # Terms both groups observe, an ordered subset of:
+      #   object_state_history, robot_joint_pos_history, reference_robot_joint_pos,
+      #   reference_object_state, current_action_base, action_history, phase,
+      #   action_base_history.
+      # object_state_history and action_base_history are optional. Each group fills the
+      # action_history slot with its own encoding, selected below.
+      # action_base_history_i = (b_{k-i} - b_k) / s for each action-history slot, oldest
+      # first: past bases relative to the current base b_k, zero for empty slots.
+      shared_terms: [object_state_history, robot_joint_pos_history, reference_robot_joint_pos,
+        reference_object_state, current_action_base, action_history, phase]
+      # Actor-only additions after the shared terms; optional: servo_error,
+      #   servo_error = (u_{k-1} - q_k) / s with the actor's joint reading q_k, and the
+      #   current base in place of u_{k-1} before the first command.
+      actor_terms: []
+      # Action-history encodings, action_history_length commands each, oldest first:
+      #   raw_action_history_i = a_{k-i}, the raw policy outputs.
+      #   relative_target_history_i = (u_{k-i} - b_k) / s, with
+      #     u_{k-i} = limit(b_{k-i} + s * clip(a_{k-i}, -1, 1)) the sent joint target,
+      #     b_k the current action base and s the residual scale; empty slots are 0.
+      #   target_history_i = u_{k-i}, the absolute sent targets; empty slots are 0.
+      actor_action_history: raw_action_history
+      critic_action_history: relative_target_history
+      # Critic-only terms from clean state, after the shared terms. Optional:
+      #   fingertips_pos, hand_joint_vel, joint_target_history, object_tracking_error,
+      #   object_velocity_error, table_contact_force, voc_scale (applied and target VOC scale;
+      #   added automatically by curriculum.voc.critic_observation), and
+      #   object_state_history when shared_terms leaves it out (an object-free actor).
+      critic_privileged_terms: []
+      # Source of the residual and observation base:
+      # action_reference: controls of the action retarget; the input must be an
+      #   action_retarget artifact.
+      # kinematic_reference: reference robot q of the kinematic retarget; an action_retarget
+      #   input uses its kinematic parent, as an ablation.
+      action_base: action_reference
+      layout: arm_hand  # The only supported layout.
+      object_history_length: 2
+      robot_history_length: 2
+      reference_future_length: 1
+      action_history_length: 2
+      history_order: oldest_to_newest
+      phase: timesteps_in_current_demo_over_current_demo_length
+    # The reward is a sum of independent terms, scaled by the control period. weight=0 turns a
+    # term off, and nothing is computed for it. A scale is the error at which the score has
+    # dropped to 1/e, unless noted.
+    reward:
+      failure_penalty: -30.0  # Once, when an episode fails.
+      constant_baseline: 0.15  # In every step, independent of the other weights.
+
+      # Objects against the reference.
+      object_tracking:
+        # exp(-e), e = mean error / scale.
+        position:
+          keypoint: {weight: 1.5, scale_m: 0.02}  # Distance of points fixed to the object.
+          orientation: {weight: 0.3, scale_deg: 12.0}  # Rotation angle of the parts.
+          joint: {weight: 0.3, scale_deg: 12.0}  # Hinge angles; full score without hinges.
+        # exp(-e^2).
+        velocity:
+          linear: {weight: 0.2, scale_m_s: 0.1}
+          angular: {weight: 0.2, scale_rad_s: 0.5}
+
+      # Hands against the kinematic reference: mean over the wrists or finger joints of all hands,
+      # each scored on its own.
+      hand_tracking:
+        position:
+          # exp(-e^2), e = error / scale.
+          exp:
+            wrist_position: {weight: 0.5, scale_m: 0.018}
+            wrist_orientation: {weight: 0.5, scale_deg: 10.0}
+            finger_joint: {weight: 0.5, scale_rad: 0.2}
+          # max(0, 1 - e^2): nearly flat at small errors, zero from the scale on. The wrist
+          # scales are the termination thresholds.
+          quadratic:
+            wrist_position: {weight: 0.0, scale_m: 0.10}
+            wrist_orientation: {weight: 0.0, scale_deg: 45.0}
+            finger_joint: {weight: 0.0, scale_rad: 0.5}
+        # exp(-e^2); the reference velocity is the backward difference of its pose. Keeps the
+        # hand from moving where the reference does not.
+        velocity:
+          wrist_linear: {weight: 0.2, scale_m_s: 0.05}
+          wrist_angular: {weight: 0.2, scale_rad_s: 0.3}
+          finger_joint: {weight: 0.2, scale_rad_s: 0.3}
+
+      # Contacts of the robot compared with those of the human; all off by default.
+      contact:
+        event: {weight: 0.0}  # Touching the object when the human does.
+        distance: {weight: 0.0, std_m: 0.03}  # Then also at the same points of it.
+        # FlashCHORD's contact reward: wrench-space support of demo vs sim hand-object contacts.
+        # Off leaves the task, scene and reward unchanged. Weights keep FlashCHORD's signs.
+        flashchord:
+          enabled: false
+          wrench_support: {weight: 10.0, tolerance: 0.1, var: 0.1}
+          missed_contact: {weight: -1.0}
+          unintended_contact: {weight: -10.0}
+          num_wrench_basis: 512
+          num_friction_cone_edges: 8
+          friction_coefficient: 0.1
+          wrench_basis_seed: 0
+          # Demo contact labelling of FlashCHORD's h2r preparation.
+          reference: {contact_threshold_m: 0.01, surface_samples_per_part: 4096}
+
+      regularization:
+        # Smooth commands: weights of a penalty on the mean squared second difference of the sent
+        # joint targets, normalized by robot.joint_scales.rl_target_acceleration.
+        # absolute: the target the robot executes, action base included.
+        # relative: target minus action base, so only the residual pays.
+        joint_target_acceleration: {absolute: 1.5e-05, relative: 0.0}
+        # Small policy outputs: exp(-mean(a^2) / scale^2).
+        action_l2: {weight: 0.0, scale: 1.0}
+        # Policy outputs within [-1, 1]; without effect for the bounded actions of FlashSAC.
+        action_out_of_bounds: {weight: 0.0, scale: 1.0}
+        
+    # An episode fails as soon as one of these limits is exceeded.
+    termination:
+      # Any object against the reference.
+      object_tracking:
+        position: {enabled: true, threshold_m: 0.05}  # Mean distance of its keypoints.
+        orientation: {enabled: true, threshold_deg: 30.0}  # Any part.
+        joint: {enabled: true, threshold_deg: 30.0}  # Any hinge.
+      # Any fingertip or wrist of the task's hands against the kinematic reference.
+      hand_tracking:
+        fingertip_position: {enabled: true, threshold_m: 0.05}
+        wrist_position: {enabled: true, threshold_m: 0.10}
+        wrist_orientation: {enabled: true, threshold_deg: 45.0}
+      table_contact: {threshold_n: 10.0}  # Normal force of any fingertip on the table.
+
+  # Where and in which state training episodes start.
+  reset:
+    # Each training reset first draws full-sequence episodes, tracked from frame 0 to the end
+    # or a failure. The remaining episodes pick their frame with frame_sampling.
+    full_sequence_probability: 0.1
+
+    # Local episodes first pick a target start frame, then state_initialization sets its state.
+    # Sampling durations use the task clock; success/cutoff windows exclude assisted recovery.
+    # Windows round up, distances to the nearest control step; positive durations cover at
+    # least one control step.
+    frame_sampling:
+      # uniform_sampling: uniform reference starts; success_guided_sampling: success-guided starts;
+      # supermimic_sampling: SuperMimic starts weighted by discounted return measured on real rollouts.
+      # Only the subtree named by recipe takes effect.
+      recipe: supermimic_sampling
+
+      # Uniform start frames with a following control step.
+      uniform_sampling:
+        # Ordinary episodes end as local successes after this duration; null tracks to the
+        # reference end or a failure.
+        success_horizon_s: 5.0
+
+      # Success guided sampling.
+      success_guided_sampling:
+        history_size: 100  # Maximum recent success/failure outcomes retained per start.
+        min_count: 20  # Minimum outcomes per start before adaptive weighting is allowed.
+        uniform_ratio: 0.3  # Uniform probability mass in [0, 1]; the remainder uses success-rate weights.
+        target_success: 0.0  # Target success rate in [0, 1]; 0 favors failing starts, 1 successful starts.
+        concentration: 4.0  # Larger values sharpen preference around target_success.
+        temperature: 2.0  # Larger values flatten adaptive weights; values below 1 act as 1.
+        epsilon: 0.0001  # Numerical stabilizer and floor used to compute adaptive weights.
+        # Positive seconds: label survival to this window as local success;
+        # null: require success at the reference end. This alone does not end an episode.
+        success_horizon_s: 5.0
+        # Ordinary success-guided episodes are cut at the end of the success window and
+        # bootstrapped.
+        truncate_at_success_horizon: true
+        # Per-start diagnostics for this sampler.
+        diagnostics:
+          segment_diagnostics: true  # true: record per-start/segment statistics; false: skip them.
+
+      # SuperMimic return-based reset sampling (arXiv:2610.28480 App. D, official ReturnSampler).
+      supermimic_sampling:
+        bin_duration_s: 0.2  # Official motion-command bin width; the paper reports 1.0.
+        gamma: 0.99  # Discount of the measured return; V_max = r_max / (1 - gamma).
+        update_horizon_steps: 20  # Vector steps per estimator update and republished distribution.
+        memory: 256  # Most samples a bin's value remembers.
+        steepness: 25.0  # Softmax gain on V / V_max for the low-return focus.
+        uniform_ratio: 0.5  # Uniform explore share of local resets.
+        keep_ratio: 0.1  # Share proportional to each bin's accumulated squared focus.
+        # Positive seconds: local collector cutoff (bootstrapped); null: track the remaining suffix.
+        episode_duration_s: 5.0
+
+    state_initialization:
+      # frozen_reference: frozen-reference recovery; voc_roll_in: reset early and release the
+      # wrench at the sampled target frame.
+      stabilization:
+        enabled: false
+        mode: voc_roll_in
+        # Longest voc_roll_in lead-in; shorter near the sequence start.
+        duration_s: 0.5
+        # Control intervals with VOC on earn no object-tracking reward; it resumes on release.
+        # false keeps the reward during assistance.
+        disable_object_tracking_reward: false
+        voc:
+          # Each rigid part tracks its reference independently; its mass and inertia convert the
+          # gains to a COM wrench. Fixed bodies merge; the two sides of a hinge are controlled
+          # separately. kd = 2 * sqrt(kp) is the initial tuning relation.
+          kp_pos: 300.0  # s^-2
+          kd_pos: 34.64101615137755  # s^-1
+          kp_rot: 300.0  # s^-2
+          kd_rot: 34.64101615137755  # s^-1
+          max_force_n: null  # Per-axis force limit per part, gravity compensation included; null: none.
+          max_torque_nm: null  # Per-axis torque limit at each part's COM, no transfer torque; null: none.
+
+      # Training episodes (not validation): add uniform noise to the position coordinates of the reference state and the initial action
+      # reference. The half range follows the coordinate unit: m for translations and prismatic
+      # joints, rad for rotations and revolute joints.
+      reference_noise:
+        enabled: true
+        position_half_range_m: 1.0e-4
+        angle_half_range_rad: 1.0e-3
+
+  # Training curricula.
+  curriculum:
+    # FlashCHORD-style VOC curriculum (FlashSAC only): during training collection, every object
+    # part is assisted by a PD wrench toward its reference, scaled by a schedule that steps down
+    # to zero. Evaluation, checkpoint videos and deployment are never assisted.
+    voc:
+      enabled: false
+      # [fraction of training.max_iterations, scale]: from that learner iteration on, the scale
+      # applies. The first entry must be at 0.0. Default: FlashCHORD's h2r schedule as budget
+      # fractions.
+      schedule:
+        - [0.0, 1.0]
+        - [0.08, 0.75]
+        - [0.14, 0.5]
+        - [0.20, 0.25]
+        - [0.26, 0.1]
+        - [0.32, 0.05]
+        - [0.38, 0.025]
+        - [0.44, 0.01]
+        - [0.50, 0.0]
+      # Append voc_scale (applied and target scale) to the critic privileged observation.
+      critic_observation: true
+      # Hold each training reset at its reference frame with scale 1 before tracking starts
+      # (frozen-reference stabilization with the controller below); adds recovery_remaining to
+      # the observation. Requires reset.state_initialization.stabilization.enabled=false.
+      reset_hold:
+        enabled: false
+        duration_s: 1.0  # Multiple of the control period; FlashCHORD: 20 steps at 20 Hz.
+        # Held resets start with finger joints at u * reference, u ~ U[0, openness).
+        finger_opening:
+          enabled: false
+          openness: 0.7
+      # Same fields as reset.state_initialization.stabilization.voc; FlashCHORD's values.
+      controller:
+        kp_pos: 400.0  # s^-2
+        kd_pos: 40.0  # s^-1
+        kp_rot: 400.0  # s^-2
+        kd_rot: 40.0  # s^-1
+        max_force_n: 200.0  # Per-axis, after scaling; null: none.
+        max_torque_nm: 50.0
+
+  # Diagnostic videos and scene appearance; no effect on physics or formal h2r metrics.
+  visuals:
+    camera:
+      # Distances in m, angles in deg.
+      # null distance: a fixed distance from the reference geometry, field of view and frame;
+      # null lookat: the bounding-box center of the whole reference trajectory.
+      distance: null
+      lookat: null
+      elevation: -30.0
+      azimuth: 90.0
+      tracking: false
+    reference_overlay:
+      # off | object | robot_object
+      mode: robot_object
+      robot_rgba: [0.0, 1.0, 1.0, 0.3]
+      object_rgba: [0.0, 1.0, 0.2, 0.45]
+      terminal_hold_s: 0.75
+    # Appearance is written into the assembled MJCF; the physical table follows the h2r task.
+    scene:
+      shadow_clip: 4.0
+      headlight:
+        ambient: [0.25, 0.25, 0.25]
+        diffuse: [0.45, 0.45, 0.45]
+        specular: [0.1, 0.1, 0.1]
+      key_light:
+        direction: [-0.4, -0.6, -1.0]
+        diffuse: [0.65, 0.65, 0.65]
+        castshadow: true
+      fill_light:
+        direction: [0.5, 0.3, -1.0]
+        diffuse: [0.25, 0.25, 0.25]
+        castshadow: false
+      table:
+        rgba: [0.75, 0.77, 0.8, 1.0]
+        specular: 0.1
+        shininess: 0.15
+        reflectance: 0.0
+
+  recording:
+    # Checkpoint playback for +view=policy.
+    checkpoint_play:
+      # null: the artifact's controller checkpoint; an integer N: model_N.pt in the training
+      # run's log directory; or a checkpoint file path.
+      checkpoint: null
+      steps: null
+      num_envs: 1
+      profile: nominal_final
+      video: true
+      video_path: null
+      # Interactive replay of the first world: the policy rollout and a reference ghost.
+      # It blocks until interrupted. visualization.host and visualization.port set its address.
+      viser:
+        enabled: false
+      observation_noise: false
+      observation_lag: false

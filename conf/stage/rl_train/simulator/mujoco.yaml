@@ -1,0 +1,3 @@
+# @package rl_train.simulator
+sim_backend: mujoco
+device: ${oc.env:LEANRETARGET_RETARGET_DEVICE,cuda:0}

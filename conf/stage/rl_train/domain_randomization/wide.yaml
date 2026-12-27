@@ -1,0 +1,106 @@
+# @package rl_train.domain_randomization
+# Wide: meant for real robots.
+# NOTE: not yet tested in sim-to-real transfer; the ranges are estimates.
+# The ranges follow how well a quantity can be known. Physical terms are "nominal value x scale"; a
+# nominal 0 stays 0.
+#   A, measured directly (mass, delay), and C, identified on the robot (kp, damping ratio, armature,
+#     encoder zero): narrow, scales within 20%.
+#   B, depends on the object or environment and is hard to measure (contact friction, CoM, inertia),
+#     and C', drifts with temperature and wear (frictionloss, joint damping): wide, uniform x0.5-1.5,
+#     or log-uniform x0.5-2.0 where the range spans a factor.
+#   D, sensing: typical camera and encoder errors, white noise at every step plus an offset per
+#     episode.
+# The distribution belongs to the term: log-uniform for kp, frictionloss, joint damping, torsional
+# and rolling friction, uniform for the others.
+# Both presets must have the same fields (checked by tests): put the structure of a new term into
+# common.yaml and its ranges into both presets.
+defaults:
+  - common
+  - _self_
+
+observation_noise:
+  enabled: true
+  finger_joint_half_range_rad: 0.02
+  object_pos_scale_m: 0.002
+  object_joint_scale_rad: 0.02
+  object_orientation_scale_rad: 0.02
+# Constant error of an episode, added below the white noise. The object terms reach only the actor;
+# the critic stays clean. The object position is offset in the world frame, its orientation by a
+# small rotation about a random axis.
+# A finger encoder offset b acts twice: observation q + b, executed target = command - b (training
+# only).
+observation_bias:
+  enabled: true
+  object_position_half_range_m: 0.005
+  object_orientation_half_range_rad: 0.05
+  object_joint_half_range_rad: 0.02
+  finger_joint_half_range_rad: 0.01
+observation_lag:
+  enabled: true
+  range_steps: [0.0, 2.0]
+action_lag:
+  enabled: true
+  # Uniform integers including both ends; 0 or 33.3 ms at 30 Hz.
+  # All joints of an environment share the delay, which applies to the complete target after it is
+  # composed and limited.
+  range_steps: [0, 1]
+material:
+  enabled: true
+  # Samples the scale of the effective friction of each contact pair, relative to the larger
+  # nominal value of the two, and converts it to geoms: robot = hand-object,
+  # object = min(hand-object, object-table), table (and static supports) = object-table.
+  # MuJoCo takes the larger value of the two geoms, so both pairs get exactly what was sampled;
+  # this requires one nominal friction within each group.
+  hand_object:
+    sliding_range: [0.5, 1.5]  # uniform
+    torsional_range: [0.5, 2.0]  # log-uniform
+    rolling_range: [0.5, 2.0]  # log-uniform
+  object_table:
+    sliding_range: [0.5, 1.5]
+    torsional_range: [0.5, 2.0]
+    rolling_range: [0.5, 2.0]
+object_mass:
+  enabled: true
+  # The links of an object share the scale. The inertia scales with the mass and then with its own
+  # factor, which stands for the distribution of the mass.
+  scale_range: [0.8, 1.2]
+  inertia_scale_range: [0.7, 1.3]
+object_com:
+  enabled: true
+  # null: relative_half_range times the full length of the local AABB of each link, limited per axis.
+  # Or set the half range of each axis, for example [0.012, 0.005, 0.002] m for scissors.
+  half_range_m: null
+  relative_half_range: 0.10
+  max_half_range_m: 0.02
+actuator_gains:
+  enabled: true
+  stiffness_scale_range: [0.9, 1.1]  # log-uniform
+  dampratio_scale_range: [0.9, 1.1]  # uniform; Kd follows from Kp and the inertia
+joint_damping:
+  enabled: true
+  scale_range: [0.5, 2.0]  # log-uniform, independent per environment and joint
+joint_armature:
+  enabled: true
+  scale_range: [0.8, 1.2]  # uniform
+joint_frictionloss:
+  enabled: true
+  scale_range: [0.5, 2.0]  # log-uniform, independent per environment and joint
+# Occasional strong push of an object, with pauses in between.
+object_push:
+  enabled: true
+  # Uniform direction on the sphere times a clipped half-normal magnitude; std is the sigma before
+  # taking the absolute value and clipping. Converted to a real force and torque with the
+  # randomized total mass and the centroidal inertia of the current configuration.
+  linear_acceleration:
+    std_g: 0.5
+    max_g: 1.0  # the force is at most the weight of the object; g is fixed at 9.81 m/s^2
+  angular_acceleration:
+    std_rad_s2: 15.0
+    max_rad_s2: 30.0  # 0 turns off the torque alone
+# Small disturbance of the objects without pauses, drawn anew at every control step.
+object_continuous_disturbance:
+  enabled: false
+  linear_acceleration:
+    std_g: 0.0
+  angular_acceleration:
+    std_rad_s2: 0.0

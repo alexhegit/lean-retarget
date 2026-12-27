@@ -1,0 +1,18 @@
+# @package rl_train.early_stopping
+# Train until the AUC hardly improves: the last 5 validations (5000 iterations) together raised the
+# best AUC by at most 0.5 percentage points, and some checkpoint qualifies. For one long training
+# that delivers several checkpoints, see docs/training.md.
+# Do not combine with voc_curriculum, which depends on max_iterations. Has the same fields as
+# first_hit.yaml.
+defaults:
+  - common
+  - _self_
+
+window: 5
+max_auc_gain_pp: 0.5
+# The actor learning rate is lowest after about 5000; the window lies behind that.
+min_iterations: 10000
+qualify: any  # some checkpoint must qualify, not necessarily the current one
+consecutive: 1
+# A parallel validation competes for the GPU and its late verdict shifts the milestones.
+asynchronous: false

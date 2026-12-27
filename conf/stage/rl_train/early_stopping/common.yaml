@@ -1,0 +1,21 @@
+# @package rl_train.early_stopping
+# Shared by both stopping rules: when and how to validate, and what qualifies. The rules themselves
+# are in first_hit.yaml and plateau.yaml.
+# For the residual policy on MJWarp; needs UniLab >= 1.7.2 (checkpoint_iterations / on_checkpoint).
+# Both rules deliver the validated checkpoint with the best AUC among the qualifying ones, or the
+# best AUC overall if none qualifies.
+# A validation is separate from the training: nominal physics plus the seed disturbance of
+# h2r-bench, with the simulation and control clocks of the training. It runs every `interval`
+# iterations from start_iteration on, and at the last iteration.
+enabled: true
+interval: 1000
+start_iteration: 1000
+physics_hz: 300
+num_rollouts: 100
+required_success_rate: 0.95  # a checkpoint qualifies if none of the four success rates is lower
+# Small disturbance of the objects, as `disturbance` in conf/evaluation/evaluate.yaml of h2r-bench:
+# normal per axis, changed at every control step and held. All checkpoints get the same samples.
+# null: no disturbance.
+disturbance:
+  linear_acceleration_std_m_s2: 0.1
+  angular_acceleration_std_rad_s2: 0.3

@@ -1,0 +1,21 @@
+# @package _global_
+defaults:
+  - /stage/kinematic: lean_ik
+  - /robot: vw_free_sharpa_wave
+  - _self_
+
+command: kinematic
+
+kinematic:
+  # Optional half-open source frame window. Null end means the complete source.
+  start: 0
+  end: null
+
+# Run-local outputs copy complete input lineage before solving. Interactive
+# exploration may override this to ``prompt``; ``error`` forbids cross-store input.
+artifact_input:
+  path: ???
+  store_mismatch_policy: copy
+
+artifact:
+  root: ${hydra:runtime.output_dir}/artifacts

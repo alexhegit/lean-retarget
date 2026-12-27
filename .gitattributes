@@ -1,0 +1,2 @@
+# The files of the example tasks are checked by their hashes.
+/examples/*/** -text

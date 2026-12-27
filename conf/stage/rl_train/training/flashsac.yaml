@@ -1,0 +1,141 @@
+# @package rl_train.training
+# General FlashSAC settings; the sequence and the budget of a run are given on the command line.
+# Rewards and resets of the environment are in rl_train.yaml (task / reset), the randomization in
+# domain_randomization/.
+algorithm: flashsac
+
+# Budget and output of the run.
+num_envs: 2048
+max_iterations: 20000
+save_interval: 1000
+resume_checkpoint: null
+logger: tensorboard
+log_dir: null
+
+# LeanRetarget extensions: replay sampling, and an average (EMA) of the actor for deployment.
+# null keeps UniLab's replay; with decay_step=0 below it samples transitions uniformly.
+# uniform_transition / uniform_timestep use a replay with statistics per reference frame.
+replay_sampling: null
+# Decay of the EMA of the actor weights, updated after every actor update; 0 turns it off. A
+# checkpoint holds both the online actor and actor_ema: deterministic deployment and playback use
+# the average, collection and resumed trainings the online actor.
+actor_ema: 0.9995
+
+# Captures the action processing, the processing after the physics and the observations of the reset
+# phase as one CUDA graph each, at full width and with fixed shapes. Only for DEVICE_RESIDENT
+# backends; MuJoCo and tasks with host-driven features (reset stabilization, interval forces,
+# contact rewards, action delay) take the eager path by themselves. The servo targets of a pose
+# wrist stay outside the graph, because UniSim's servo setter reads the device (it rejects zero
+# quaternions): they are sent after the action graph was replayed, and the check of the wrist
+# quaternions is decided later, with the step graph.
+# Tasks whose resets do not depend on the host (supermimic_sampling and others) can hand the whole
+# autoreset to UniLab's masked reset: it runs at every step under a full-width done mask, and the
+# plan, state writes, commit and reset observations are one graph. See collector_reset_graph below.
+# Tasks with host-driven resets keep resetting row by row.
+collector_step_graph: true
+
+# Off by default: trainings need CUDA MPS (docs/cuda-mps.md), and with it this saves only about 2% per
+# iteration. When on, a task that collector_step_graph supports and whose resets do not depend on
+# the host hands the whole autoreset to UniLab's masked reset, captured as one CUDA graph. This
+# changes the semantics: every reset draws random numbers for all rows, and the lifecycle draws them
+# from a torch CUDA generator instead of numpy, so the training differs from one with row-wise
+# resets. The numerical checks of a reset are published with UniLab's finite-validation poll.
+# The states of tasks with several root entities are written with UniLab's public writes by mask
+# (since UniLab 1.6.6 it caches the root column indices per layout, so this works inside a graph).
+collector_reset_graph: false
+
+# Start the collector process before the learner compiles and captures its graph, so that both
+# start in parallel. Needs UniLab >= 1.7.3 (start_collector_before_prepare); otherwise the order
+# is unchanged.
+collector_early_start: true
+
+# Settings of UniLab's FlashSAC learner.
+batch_size: 2048
+replay_buffer_n: 1024
+learning_starts: 200
+updates_per_step: 16
+policy_frequency: 2
+policy_before_critic: false
+target_frequency: 1
+gamma: 0.99
+tau: 0.01
+# UniLab's three optimizers share the learning rate schedule below; these two API settings are
+# aliases.
+actor_lr: ${.algo_params.learning_rate_peak}
+critic_lr: ${.algo_params.learning_rate_peak}
+actor_hidden_dim: 256
+critic_hidden_dim: 512
+num_atoms: 101
+obs_normalization: false
+algo_params:
+  actor_num_blocks: 2
+  # Both modes use a mean gain of zero; std is that of the Gaussian before tanh.
+  actor_std_mode: state_independent
+  initial_normalized_std: 0.1
+  log_std_min: -10.0
+  log_std_max: 2.0
+  critic_num_blocks: 2
+  actor_normalize_parameters: true
+  critic_normalize_parameters: true
+  actor_bc_alpha: 0.0
+  actor_noise_zeta_mu: 2.0
+  actor_noise_zeta_max: 16
+  normalize_reward: true
+  normalized_g_max: 5.0
+  critic_min_v: -5.0
+  critic_max_v: 5.0
+  temp_initial_value: 0.01
+  temp_target_sigma: 0.15
+  temp_target_entropy: null
+  learning_rate_init: 6.0e-4
+  learning_rate_peak: 6.0e-4
+  learning_rate_end: 2.5e-5
+  learning_rate_warmup_steps: 0
+  # Decays with the number of updates of each optimizer; actor and temperature have their own clocks.
+  learning_rate_decay_steps: 40000
+  n_step: 1
+  # Uniform transition replay by default; balancing by timestep only through an experiment override.
+  decay_step: 0
+  replay_min_weight: 0.1
+  replay_num_buckets: 2000
+  # BF16 AMP works with NVIDIA's whole-cycle graph, the FP16 GradScaler does not.
+  amp_dtype: bf16
+  use_compile: true
+  compile_full_objectives: true
+  # The local std head is put into the built-in actor before the graph is captured, which keeps the
+  # speedup of the whole cycle.
+  use_whole_cycle_cuda_graph: true
+  # UniLab's fast path of the learner, effective only with the whole-cycle CUDA graph: Adam, the
+  # parameter normalization and the Polyak update of the targets become a few kernels each, autograd
+  # gradients are used as .grad directly, and actor updates compute no gradients for the critic. Does
+  # not change the training dynamics; false returns to UniLab's original path.
+  fuse_learner_steps: true
+runtime:
+  use_amp: true
+  env_steps_per_sync: 1
+  replay_prefetch_mode: one_tick
+  # Stores obs/action/critic in FP16; reward/done/truncated and the learner batch stay FP32.
+  replay_storage_dtype: float16
+  collector_tensor_device: auto
+  inference_slot_capacity: 1
+  collector_metrics_interval: 1
+  replay_ingress_depth: 2
+  replay_ingress_slot_rows: null
+  log_interval: 25
+  trace_enabled: false
+  trace_output_dir: null
+  trace_thread_time: false
+  trace_cuda_events: false
+  nan_guard:
+    enabled: true
+    buffer_size: 100
+    max_envs_to_dump: 5
+    output_dir: null
+  torch_threads:
+    enabled: true
+    learner_num_threads: auto
+    collector_num_threads: auto
+    learner_num_interop_threads: 1
+    collector_num_interop_threads: 1
+    compile_threads: auto
+    set_env_vars: true

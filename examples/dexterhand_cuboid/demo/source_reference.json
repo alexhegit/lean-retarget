@@ -1,0 +1,143 @@
+{
+  "format": "h2r-dexterhand-source-v1",
+  "dataset": "dexterhand",
+  "dataset_revision": "b396b1356f2c786054e41391291172cf5d1e960d",
+  "subject": null,
+  "sequence": "Cuboid_00",
+  "object": "Cuboid_00",
+  "status": "reference_only",
+  "source_frame_range": [
+    16200,
+    17400
+  ],
+  "source_frame_count": 28419,
+  "stop_exclusive": true,
+  "source_hz": 60.0,
+  "reference_hz": 60.0,
+  "speed": 1.0,
+  "duration_s": 19.983333333333334,
+  "frame_convention": {
+    "source": "60 Hz release, zero-based frames; official smoothing and interpolation of the 20 Hz reconstruction",
+    "native_20hz": "60 Hz frame 3k is 20 Hz frame k; frames in the window: [5400, 5800)",
+    "native_20hz_frame_range": [
+      5400,
+      5800
+    ],
+    "index_init_frame": [
+      0,
+      3999
+    ],
+    "segment_start": 3999,
+    "clock_basis": "metadata fps; official visualize.py at 2408390de29298f391400ebd545ff8ded9fa9714"
+  },
+  "coordinates": {
+    "units": "metres",
+    "quaternion": "wxyz",
+    "source_up": "-z",
+    "benchmark_up": "+z",
+    "source_to_benchmark": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        -1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        -1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "benchmark_to_source": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        -0.0,
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      [
+        -0.0,
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "mano": {
+    "convention": "h2r-mano-v1",
+    "sides": [
+      "left"
+    ],
+    "tip_vertex_ids": [
+      744,
+      320,
+      443,
+      554,
+      671
+    ],
+    "left_shapedirs_x_mirrored": false,
+    "joint_order": "MANO 16 + thumb/index/middle/ring/little tips",
+    "source": "Left hand only: 45 axis-angle finger coefficients with a flat mean; vertices with zero global orientation and translation rotated about the source origin, then translated"
+  },
+  "object_geometry": {
+    "part_order": [
+      "Cuboid_00"
+    ],
+    "source_ids": {
+      "Cuboid_00": "Cuboid_00"
+    },
+    "mesh_unit_to_m": 1.0,
+    "primitive": {
+      "object_class": "Cuboid",
+      "size_m": [
+        0.15,
+        0.04,
+        0.04
+      ],
+      "convention": "official visualize.py at 2408390de29298f391400ebd545ff8ded9fa9714; axis along local Y"
+    }
+  },
+  "inputs": {
+    "source_60hz": {
+      "path": "dexterhand:Cuboid_00-fps_60.npz",
+      "sha256": "5afd9358eeec49bd9ee2aaacca64bf68e23164ddbbf6ad4d53e439f26d0987b3"
+    },
+    "source_20hz": {
+      "path": "dexterhand:Cuboid_00-fps_20.npz",
+      "sha256": "9bfbf3a3ed5a9a3842ebaf3a144b7ad4802494dae337b1ec51ff5e4335914302"
+    }
+  },
+  "evaluation": null,
+  "task": {
+    "hand_sides": [
+      "left"
+    ]
+  },
+  "array_sha256": "261ae30711ca3c5cde52c301813a0f94088c4d86457b2721484d0f5c01c197ca",
+  "scope": "unfiltered native parameters; coordinates as declared in this file"
+}

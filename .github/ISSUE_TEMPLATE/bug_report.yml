@@ -1,0 +1,33 @@
+name: Bug Report
+description: Report something that is broken.
+title: "Bug: "
+labels:
+  - bug
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happens, and what did you expect?
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: How to reproduce it
+      description: The full command with its settings, the task and the robot.
+      placeholder: uv run --no-sync leanretarget run --task ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Commit, GPU and driver, and package versions that differ from the lock file.
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: The traceback, and `.hydra/config.yaml` of the run if there is one.

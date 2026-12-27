@@ -1,0 +1,81 @@
+# @package rl_train.domain_randomization
+# Narrow (default): training speed first. Covers only the numerical differences between training
+# and the h2r evaluation: MJWarp in single precision against MuJoCo in double precision, and
+# physics steps of 120 or 240 Hz against 300 Hz (contact softness and the integration of actuator
+# damping differ). Physical terms are "nominal value x scale", all within 10%; the white
+# observation noise is half of the wide preset, the CoM offset about 1/5 of it.
+# Sensor offsets and delays are not covered: those terms are off, with neutral ranges.
+# See wide.yaml for real robots. Both presets must have the same fields (checked by tests).
+defaults:
+  - common
+  - _self_
+
+observation_noise:
+  enabled: true
+  finger_joint_half_range_rad: 0.01
+  object_pos_scale_m: 0.001
+  object_joint_scale_rad: 0.01
+  object_orientation_scale_rad: 0.01
+observation_bias:
+  enabled: false
+  object_position_half_range_m: 0.0
+  object_orientation_half_range_rad: 0.0
+  object_joint_half_range_rad: 0.0
+  finger_joint_half_range_rad: 0.0
+observation_lag:
+  enabled: false
+  range_steps: [0.0, 0.0]
+action_lag:
+  enabled: false
+  range_steps: [0, 0]
+material:
+  enabled: true
+  # Sampled per contact pair; converted as in wide.yaml.
+  hand_object:
+    sliding_range: [0.9, 1.1]  # uniform
+    torsional_range: [0.9, 1.1]  # log-uniform
+    rolling_range: [0.9, 1.1]  # log-uniform
+  object_table:
+    sliding_range: [0.9, 1.1]
+    torsional_range: [0.9, 1.1]
+    rolling_range: [0.9, 1.1]
+object_mass:
+  enabled: true
+  scale_range: [0.9, 1.1]
+  inertia_scale_range: [1.0, 1.0]
+object_com:
+  enabled: true
+  half_range_m: null
+  relative_half_range: 0.02  # 2% of the full AABB length
+  max_half_range_m: 0.005
+actuator_gains:
+  enabled: true
+  stiffness_scale_range: [0.9, 1.1]  # log-uniform
+  dampratio_scale_range: [0.9, 1.1]  # uniform
+joint_damping:
+  enabled: true
+  scale_range: [0.9, 1.1]  # log-uniform
+joint_armature:
+  enabled: true
+  scale_range: [0.9, 1.1]  # uniform
+joint_frictionloss:
+  enabled: true
+  scale_range: [0.9, 1.1]  # log-uniform
+# Occasional strong push of an object, with pauses in between.
+object_push:
+  enabled: false
+  linear_acceleration:
+    std_g: 0.1
+    max_g: 0.2
+  angular_acceleration:
+    std_rad_s2: 3.0
+    max_rad_s2: 6.0
+# Small disturbance of the objects without pauses, drawn anew at every control step: normal per
+# axis with this sigma. The same distribution as the seed disturbance of h2r-bench, twice as
+# strong (there 0.1 m/s^2 = 0.0102 g and 0.3 rad/s^2).
+object_continuous_disturbance:
+  enabled: true
+  linear_acceleration:
+    std_g: 0.0204
+  angular_acceleration:
+    std_rad_s2: 0.6
