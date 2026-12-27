@@ -1,6 +1,6 @@
 # Third-party notices
 
-LeanRetarget is released under the [MIT License](LICENSE). The files below come from other projects and keep the licenses of those projects.
+LeanRetarget is released under the [MIT NonCommercial License](LICENSE). The files below come from other projects and keep the licenses of those projects.
 
 | Files | Source | License |
 | --- | --- | --- |

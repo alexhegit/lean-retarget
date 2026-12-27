@@ -13,7 +13,7 @@ Do not edit the files: they are checked by their hashes.
 
 ## Sources and licenses
 
-These files are not covered by the MIT license of LeanRetarget. A `demo/` directory includes the parts of `scene.xml` and `compiled.json` made from it.
+These files are not covered by the license of LeanRetarget. A `demo/` directory includes the parts of `scene.xml` and `compiled.json` made from it.
 
 | Files | Source | License |
 | --- | --- | --- |
