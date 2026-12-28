@@ -27,7 +27,7 @@ LeanRetarget 读入 [DexRetargetBench](https://github.com/DexRetargetBench/h2r-b
 
 本仓库是论文 [LeanRetarget: Are We Overcomplicating Physics-Based Dexterous Retargeting?](https://arxiv.org/abs/2612.40583) 的代码。[项目主页](https://lean-retarget.github.io/)介绍了方法的思路，并以视频和 3D 展示基准全部 50 个任务的控制器。各方法的最新分数见 [DexRetargetBench 排行榜](https://dexretargetbench.github.io/)。
 
-更多示范见 [Retarget Gallery](https://github.com/lean-retarget/retarget-gallery)：用 LeanRetarget 重定向其他论文和数据集中的动作，例如快速转笔、转魔方和用剪刀裁剪。
+更多示范见 [Retarget Gallery](https://github.com/lean-retarget/retarget-gallery)：用 LeanRetarget 重定向其他论文和数据集中的动作，例如快速转笔、转魔方和用剪刀裁剪，机器手有 Sharpa Wave 和 Wuji Hand 2.2。
 
 ## 安装
 

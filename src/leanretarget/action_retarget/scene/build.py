@@ -86,10 +86,11 @@ def materialize_action_problem(
     for obj in source.objects.values():
         world.remove(world.find(f"body[@name='{obj.body_name}']"))
     world.extend(part_bodies)
-    # Source keyframes contain the removed object DOFs.
-    keyframes = root.find("keyframe")
-    if keyframes is not None:
-        root.remove(keyframes)
+    # Source keyframes contain the removed object DOFs; the constraints are all between objects.
+    for name in ("keyframe", "equality"):
+        element = root.find(name)
+        if element is not None:
+            root.remove(element)
     option = root.find("option")
     option.set("timestep", str(dt))
     flag = option.find("flag")

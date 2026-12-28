@@ -67,6 +67,18 @@ def test_scene_profile_cannot_override_h2r():
         validate_scene_physics(settings, simulator="mujoco")
 
 
+def test_object_joint_couplings_need_independent_leaders():
+    def validated(couplings):
+        settings = {**profile(), "object_joint_couplings": couplings}
+        return validate_scene_physics(settings, simulator="mjwarp")
+
+    couplings = {"follower": "leader", "other": "leader"}
+    assert validated(couplings)["object_joint_couplings"] == couplings
+    for wrong in ({"a": 1}, {"a": "a"}, {"a": "b", "b": "c"}):
+        with pytest.raises(ValueError, match="independent joints"):
+            validated(wrong)
+
+
 SERVO_XML = '''<mujoco><compiler angle="radian"/><worldbody>
   <body name="robot"><joint name="translation" type="slide" range="-2 2"/>
     <geom size=".1" mass="1"/>

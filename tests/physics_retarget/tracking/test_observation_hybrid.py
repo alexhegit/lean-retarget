@@ -230,7 +230,7 @@ def test_numpy_step_matches_the_training_buffer_controller_on_a_pose_wrist():
         frame_count=frames, observation_contract=contract, has_action_reference=False,
         action_names=tuple("abcdefg"), task_fps=30, robot_joint_names=("wrist", "finger"),
         action_scales=np.array([0.02] * 3 + [0.3] * 3 + [0.4], dtype=np.float32),
-        **{key: value.numpy() for key, value in reference.items()},
+        ignored_rotation_axis=None, **{key: value.numpy() for key, value in reference.items()},
     )
     program.action_base = lambda indices, **kw: (program.robot_q[indices], None)
 

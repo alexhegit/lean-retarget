@@ -55,6 +55,13 @@ By default an episode starts exactly in the reference state. Under `reset.state_
 
 `task.source_window.start_s` and `end_s` restrict the training to a part of the demonstration. Do not use them for a controller that will be evaluated.
 
+## Ignored rotation errors and initial velocity
+
+Some demonstrations ask for something that nobody measured or that physics does not allow:
+
+- **`task.reference.ignore_object_axis_rotation_error`**: Ignores the rotation errors of the objects about their own axis. A pen looks the same from all sides, so its recorded rotation about this axis is arbitrary. With `enabled=true` and the `axis` in the object frame, for example `[0,1,0]`, this rotation counts nowhere in the training: not in the observations, rewards and limits, and not in the validation. The simulated object still rolls as it wants. Do not use it if this rotation is the task: a screwdriver is symmetric too, but turning it is the point. One axis applies to all objects, and it should pass through the origin of the object frame, because position errors are not corrected. h2r-bench counts all rotations, so its scores can be lower than those of the validation.
+- **`initial_velocity=demo`** (without `rl_train`, because action retargeting uses it too): The robot and the objects start with the velocity of the demonstration instead of at rest (`static`, the default). Use it if the demonstration begins in the middle of a fast motion. h2r-bench always starts at rest, so `leanretarget eval` refuses such a controller.
+
 ## Observations
 
 The policy (actor) sees what is available on the robot; the critic, used only in training, can see more. The settings are under `task.observation`:

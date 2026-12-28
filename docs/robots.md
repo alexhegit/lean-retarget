@@ -5,10 +5,11 @@ The task brings the robot model. LeanRetarget adds its own settings for each rob
 | Robot | Description | Supported by |
 | --- | --- | --- |
 | `vw_free_sharpa_wave` (default) | Two Sharpa Wave hands; each wrist floats freely and follows a pose target | All default methods. The robot of suite v0.4 |
+| `vw_free_wuji_hand2_2` | Two Wuji Hand 2.2 on free wrists | All default methods |
 
 If a task uses only one hand, the other hand of the robot waits at its `parking_pose`.
 
-`sim_hz` is the physics rate for action retargeting and training: 120 Hz. It must be a multiple of the control rate (30 Hz). After changing it, regenerate the actions. The evaluation always runs at 300 Hz.
+`sim_hz` is the physics rate for action retargeting and training: 120 Hz for Sharpa and 240 Hz for Wuji. It must be a multiple of the control rate (30 Hz). After changing it, regenerate the actions. The evaluation always runs at 300 Hz.
 
 ## Joint scales
 

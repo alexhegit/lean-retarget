@@ -203,7 +203,7 @@ def test_skipped_action_stage_keeps_the_numbering(tmp_path):
     ("kinematic.method.target_fps=90", {"kinematic"}),
     ("stage/action=ilqr", {"action"}),
     ("+scene_physics.robot.actuator_ctrl_limited=true", {"action", "rl_train"}),
-    ("robot=vw_free_sharpa_wave", {"kinematic", "action", "rl_train"}),
+    ("robot=vw_free_wuji_hand2_2", {"kinematic", "action", "rl_train"}),
     ("stage/rl_train/simulator=mujoco", {"rl_train"}),
     ("~rl_train.task.observation.phase", {"rl_train"}),
     ("seed=7", set(TYPES)),
@@ -223,8 +223,9 @@ def test_every_configuration_key_has_an_owner():
         for name in TYPES:
             keys = compose(config_name="base", overrides=[f"+stage={name}"]).keys()
             for key in set(keys) - {"command", "artifact"}:
-                # scene_physics is part of every configuration but only two stages read it.
-                assert name in pipeline._OWNERS[key] or key == "scene_physics", (name, key)
+                # These are part of every configuration but only two stages read them.
+                shared = key in {"scene_physics", "initial_velocity"}
+                assert name in pipeline._OWNERS[key] or shared, (name, key)
 
 
 @pytest.mark.parametrize(("override", "message"), [

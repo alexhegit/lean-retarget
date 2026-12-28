@@ -137,3 +137,22 @@ def write_json(path: Path, payload: Mapping[str, object]) -> None:
         json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n",
         encoding="utf-8",
     )
+
+
+def is_demo_velocity(value: object) -> bool:
+    """The setting ``initial_velocity``: true for ``demo``, false for ``static``."""
+    if value not in ("static", "demo"):
+        raise ValueError(f"initial_velocity must be static or demo, not {value!r}")
+    return value == "demo"
+
+
+def unit_axis(value: object) -> tuple[float, float, float] | None:
+    """A direction in the object frame as a unit vector; None stays None."""
+    if value is None:
+        return None
+    axis = np.asarray(value, dtype=float)
+    norm = np.linalg.norm(axis)
+    if axis.shape != (3,) or not np.isfinite(norm) or norm < 1e-6:
+        raise ValueError("the ignored rotation axis must be a direction [x, y, z]")
+    x, y, z = (axis / norm).tolist()
+    return x, y, z

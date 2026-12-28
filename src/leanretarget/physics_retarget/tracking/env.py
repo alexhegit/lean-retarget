@@ -79,6 +79,7 @@ from leanretarget.physics_retarget.tracking.terms.tensor_math import (
     quaternion_rotation_error,
     reference_indices,
     rotate_vectors_wxyz,
+    without_axis_rotation,
 )
 from leanretarget.physics_retarget.tracking.terms.tensor_observation import (
     NativeObservationBuffer,
@@ -287,6 +288,11 @@ class ReferenceTracking(ManagerBasedRlEnv):
         self._wrist_count = len(program.wrist_body_names)
         self._control_log: dict[str, float] = {}
         self._tracking_names = tuple(program.tracking_parts)
+        # On the device, because the captured graphs use it.
+        axis = program.ignored_rotation_axis
+        self._ignored_rotation_axis = None if axis is None else torch.tensor(
+            axis, device=self.device, dtype=torch.float32,
+        )
         self._contact_bindings = tuple(
             ContactSensorBinding(**binding) for binding in program.contact_sensor_bindings
         )
@@ -689,7 +695,8 @@ class ReferenceTracking(ManagerBasedRlEnv):
         )
         if self._wrist_velocity_rewarded:
             self._reference.wrist_twist = wrist_reference_twist(
-                self._reference.wrist_reference, program.task_fps
+                self._reference.wrist_reference, program.task_fps,
+                demo_initial_velocity=program.demo_initial_velocity,
             )
         if program.fingertip_deviation_threshold_m is not None:
             self._reference.fingertip_position = torch.as_tensor(
@@ -1614,17 +1621,18 @@ class ReferenceTracking(ManagerBasedRlEnv):
         ids = env_indices if selection else torch.as_tensor(
             env_indices, device=self.device, dtype=torch.int64,
         )
-        snapshot = self._snapshot()
+        steps = self._state.info["steps"]
+        indices = reference_indices(
+            self._reference_steps(steps), self._program.frame_count,
+            self._reference_start_indices,
+        )
+        snapshot = self._snapshot(indices)
         # A captured reset cannot raise on a device read: its numerics verdict
         # covers the selected rows.
         self._observation_buffer.reset(ids, check=not selection, **snapshot)
-        steps = self._state.info["steps"]
         self._observation_context = {
             "phase": "reset",
-            "indices": reference_indices(
-                self._reference_steps(steps), self._program.frame_count,
-                self._reference_start_indices,
-            ),
+            "indices": indices,
             "snapshot": snapshot,
             "episode_steps": steps,
             "facts": None,
@@ -1747,7 +1755,7 @@ class ReferenceTracking(ManagerBasedRlEnv):
         if self._cfg.record_reference_steps:
             # Autoreset rewrites reference_index; preserve this reward target separately.
             state.info["transition_reference_step"] = indices.clone()
-        snapshot = self._snapshot()
+        snapshot = self._snapshot(indices)
         for name, value in snapshot.items():
             numerics.check(name, value, quaternion=name == "object_quat")
         snapshot = {
@@ -2071,7 +2079,8 @@ class ReferenceTracking(ManagerBasedRlEnv):
         return self._reference_root_twist(indices, self._reference.object_root_pose)
 
     def _reference_root_twist(self, indices, poses):
-        """Use centered pose differences and zero velocity at frame zero."""
+        """Centered pose differences; at frame zero the forward difference if the sequence
+        starts with the velocity of the demonstration, otherwise zero."""
         previous = (indices - 1).clamp_min(0)
         following = (indices + 1).clamp_max(self._program.frame_count - 1)
         previous_pose = poses[previous]
@@ -2087,9 +2096,10 @@ class ReferenceTracking(ManagerBasedRlEnv):
             )
             / dt
         )
-        first = indices == 0
-        linear[first] = 0.0
-        angular[first] = 0.0
+        if not self._program.demo_initial_velocity:
+            first = indices == 0
+            linear[first] = 0.0
+            angular[first] = 0.0
         return torch.cat((linear, angular), dim=-1)
 
     def _uniform_noise(self, shape, half_range):
@@ -2249,7 +2259,11 @@ class ReferenceTracking(ManagerBasedRlEnv):
             if self._recovery_steps and not self._roll_in:
                 target_twist[self._recovery_active(steps)] = 0
             facts["linear_velocity_error"] = current_linear_velocity - target_twist[..., :3]
-            facts["angular_velocity_error"] = current_angular_velocity - target_twist[..., 3:]
+            angular = current_angular_velocity - target_twist[..., 3:]
+            if self._ignored_rotation_axis is not None:
+                axis = rotate_vectors_wxyz(snapshot["object_quat"], self._ignored_rotation_axis)
+                angular = angular - (angular * axis).sum(-1, keepdim=True) * axis
+            facts["angular_velocity_error"] = angular
         return facts
 
     def _critic_privileged_terms(self, indices, snapshot, steps, facts):
@@ -2314,15 +2328,24 @@ class ReferenceTracking(ManagerBasedRlEnv):
             terms[name] = value
         return terms
 
-    def _snapshot(self):
+    def _snapshot(self, indices):
+        """The task state as it is observed at these reference frames."""
         values = self._reader.read()
         pose = values["object_root_pose"]
         return {
             "object_pos": pose[..., :3],
-            "object_quat": pose[..., 3:],
+            "object_quat": self._observed_rotation(
+                pose[..., 3:], self._reference.object_root_pose[indices][..., 3:]
+            ),
             "object_joint": values["object_q"],
             "robot_q": values["robot_q"],
         }
+
+    def _observed_rotation(self, current, target):
+        """An object rotation without its error about the ignored axis."""
+        if self._ignored_rotation_axis is None:
+            return current
+        return without_axis_rotation(current, target, self._ignored_rotation_axis)
 
     def _wrist_pose(self):
         pos, quat = self._reader.body_pose(self._program.wrist_body_names)
@@ -2405,8 +2428,11 @@ class ReferenceTracking(ManagerBasedRlEnv):
         for column, name in enumerate(self._tracking_names):
             tracking = self._tracking[name]
             local = tracking.local_positions[None, :, :]
+            rotation = self._observed_rotation(
+                quaternions[:, column], tracking.world_quaternions[indices]
+            )
             current = positions[:, column, None, :] + rotate_vectors_wxyz(
-                quaternions[:, column, None, :], local
+                rotation[:, None, :], local
             )
             target = tracking.world_positions[indices]
             residuals.append((current - target).reshape(self.num_envs, -1))
@@ -2421,6 +2447,7 @@ class ReferenceTracking(ManagerBasedRlEnv):
             [self._tracking[name].world_quaternions[indices] for name in self._tracking_names],
             dim=1,
         )
+        current = self._observed_rotation(current, target)
         return torch.linalg.vector_norm(
             quaternion_rotation_error(current.reshape(-1, 4), target.reshape(-1, 4)),
             dim=-1,

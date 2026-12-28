@@ -13,4 +13,4 @@
 - [robot/](robot/) describes the robots; stages 3 to 5 use it.
 - [view/](view/) has the viewers behind `leanretarget view`.
 
-The settings of a stage start with its name. Change a single one with `rl_train.training.num_envs=4096`, or choose another file with `stage/rl_train/simulator=mujoco`. `leanretarget <stage> ... --cfg job` prints the result without running it.
+The settings of a stage start with its name. Change a single one with `rl_train.training.num_envs=4096`, or choose another file with `stage/rl_train/simulator=mujoco` or `robot=vw_free_wuji_hand2_2`. `leanretarget <stage> ... --cfg job` prints the result without running it.

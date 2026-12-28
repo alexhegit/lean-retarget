@@ -85,7 +85,6 @@ class TaskStepGraph:
         self._log: StepLog | None = None
         self._result: TorchEnvState | None = None
         self._reset_indices: torch.Tensor | None = None
-        self._reset_snapshot: dict[str, torch.Tensor] | None = None
         self._reset_result: dict[str, torch.Tensor] | None = None
         self._reset_bound: _ReadRecorder | dict[str, torch.Tensor] | None = None
         self._reset_keys: frozenset[str] | None = None
@@ -261,10 +260,6 @@ class TaskStepGraph:
             self._reset_bound = bound
         if self._reset_indices is None:
             self._reset_indices = torch.zeros_like(context["indices"])
-        if self._reset_snapshot is None:
-            # Views of the carriers: every replay reads the current values.
-            with env._reader.use_values(bound):
-                self._reset_snapshot = env._snapshot()
         self._reset_indices.copy_(context["indices"])
         self.reset_obs.run()
         if keys is None and self.reset_obs.captured:
@@ -277,7 +272,7 @@ class TaskStepGraph:
         env = self.env
         with env._reader.use_values(self._reset_bound):
             self._reset_result = env._observation(
-                self._reset_indices, snapshot=self._reset_snapshot,
+                self._reset_indices, snapshot=env._snapshot(self._reset_indices),
                 episode_steps=env._observation_context["episode_steps"], facts=None,
             )
 

@@ -155,6 +155,49 @@ def test_fixed_root_is_held_in_the_method_scene(tmp_path):
     assert model.neq == 1 and model.nq == 8  # the state layout of a free root is kept
 
 
+def test_coupled_object_joints_turn_together(h2r_task, tmp_path):
+    """A second lid follows the first, as the cubies of a Rubik's cube follow their layer."""
+    import mujoco
+
+    task = load_task(h2r_task)
+    demo, assets = import_human_demo(task)
+    resource = import_object_resources(task.demo, assets)["box"].resource
+    box, scene = assets["box"], task.demo.scene
+    lid = replace(box.joints[0], name="lid_hinge", child="lid")
+    box = replace(box, parts={**box.parts, "lid": box.parts["top"]}, joints=(*box.joints, lid))
+    copies = [replace(p, object_part="lid") for p in resource.pieces if p.object_part == "top"]
+    pieces = sorted([*resource.pieces, *copies], key=lambda p: (p.object_part, p.name))
+    resource = SimpleNamespace(pieces=pieces)
+    scene["parts"]["lid"] = scene["parts"]["top"]
+    scene["compiled"]["joints"]["lid_hinge"] = scene["compiled"]["joints"]["top_hinge"]
+
+    def parameters(couplings):
+        return _parameters(task, demo, {"box": box}, object_joint_couplings=couplings)
+
+    with pytest.raises(ValueError, match="no object has both"):
+        parameters({"lid_hinge": "missing"})
+    root = ET.Element("mujoco")
+    ET.SubElement(root, "option", timestep="0.003333", gravity="0 0 0")
+    scene_xml = tmp_path / "scene.xml"
+    record = _add_scene_object(
+        root, ET.SubElement(root, "asset"), ET.SubElement(root, "worldbody"), scene_xml, "box",
+        box, resource, demo.objects["box"].root_pose[0], [0.5, 0.5],
+        parameters({"lid_hinge": "top_hinge"}), object_collisions=False,
+    )
+    ET.ElementTree(root).write(scene_xml)
+    model = mujoco.MjModel.from_xml_path(str(scene_xml))
+    data = mujoco.MjData(model)
+    data.qpos[:] = record["initial_qpos"]
+    joints = record["bindings"]["joints"]
+    pushed, follower = model.joint(joints["top_hinge"]), model.joint(joints["lid_hinge"])
+    start = data.qpos[pushed.qposadr[0]]
+    data.qfrc_applied[pushed.dofadr[0]] = 1.5
+    for _ in range(60):
+        mujoco.mj_step(model, data)
+        assert abs(data.qpos[pushed.qposadr[0]] - data.qpos[follower.qposadr[0]]) < np.deg2rad(1)
+    assert abs(data.qpos[pushed.qposadr[0]] - start) > np.deg2rad(5)
+
+
 @pytest.mark.parametrize("spring", [None, (2.5, -0.12)])
 def test_environment_mesh_and_offset_hinge_round_trip(h2r_task, tmp_path, spring):
     """Static meshes never become targets; the hinge rotates about its actual pivot."""

@@ -88,6 +88,18 @@ def nominal_scene_parameters(bundle, scene, scene_physics, *, simulator, timeste
             # A fixed interaction root (h2r root.motion == "fixed") is held at its reference pose.
             "root_fixed": scene["interaction_objects"][instance_id]["root"]["motion"] == "fixed",
         }
+    couplings = profile.get("object_joint_couplings", {})
+    for follower, leader in couplings.items():
+        owners = [
+            entry["joints"] for entry in object_parameters.values()
+            if {follower, leader} <= set(entry["joints"])
+        ]
+        if len(owners) != 1:
+            raise ValueError(
+                "scene_physics.object_joint_couplings: "
+                f"no object has both {follower!r} and {leader!r}"
+            )
+        owners[0][follower]["follows"] = leader
     parameters["objects"] = object_parameters
     if len(object_parameters) == 1:
         parameters.update(next(iter(object_parameters.values())))
@@ -103,7 +115,9 @@ def validate_scene_physics(value, *, simulator):
             f"scene_physics.simulator={profile.get('simulator')!r} does not match "
             f"supported execution simulator {simulator!r}"
         )
-    if set(profile) - {"simulator", "robot", "position_actuator_overrides"}:
+    if set(profile) - {
+        "simulator", "robot", "position_actuator_overrides", "object_joint_couplings"
+    }:
         raise ValueError("Nominal object/contact physics is owned by the h2r task")
     result = {"simulator": simulator}
     robot = mapping(profile.get("robot", {}), "scene_physics.robot")
@@ -182,7 +196,13 @@ def validate_scene_physics(value, *, simulator):
             ):
                 bound = "positive" if name == "kp" else "nonnegative"
                 raise ValueError(f"{label}.{name} must be finite and {bound}")
+    label = "scene_physics.object_joint_couplings"
+    couplings = mapping(profile.get("object_joint_couplings", {}), label)
+    if any(not isinstance(leader, str) or leader in couplings for leader in couplings.values()):
+        raise ValueError(f"{label} maps object joints to the independent joints that they follow")
     # Preserve the existing nominal profile when no override was requested.
+    if couplings:
+        result["object_joint_couplings"] = dict(couplings)
     if overrides:
         result["position_actuator_overrides"] = deepcopy(overrides)
     return result
@@ -1001,6 +1021,19 @@ def _add_scene_object(
             ET.SubElement(body, "joint", attributes)
             bodies[joint.child] = body
             pending.remove(joint)
+    for name, parameters in physical_parameters["joints"].items():
+        if "follows" not in parameters:
+            continue
+        equality = root.find("equality")
+        if equality is None:
+            equality = ET.SubElement(root, "equality")
+        # As stiff as the timestep allows: with the default solref and solimp, the fast turns of a
+        # Rubik's cube pulled the cubies of one layer up to 20 degrees apart.
+        ET.SubElement(
+            equality, "joint", name=f"{bindings['joints'][name]}_follows",
+            joint1=bindings["joints"][name], joint2=bindings["joints"][parameters["follows"]],
+            polycoef="0 1 0 0 0", solref="0.005 1", solimp="0.99 0.999 0.001 0.5 2",
+        )
     object_collision_geom_names = []
     for part_name, body in bodies.items():
         PartPhysics(**parts[part_name]).require_complete()

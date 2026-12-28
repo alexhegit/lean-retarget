@@ -129,7 +129,9 @@ def test_task_states_reorder_columns_and_stop_before_the_first_non_finite_state(
 
 def test_first_state_must_be_the_evaluation_initial_state_at_rest():
     quat = np.array([0.5, 0.5, -0.5, 0.5])
-    program = SimpleNamespace(robot_q=np.array([[0.3, -0.2], [9.0, 9.0]]))
+    program = SimpleNamespace(
+        robot_q=np.array([[0.3, -0.2], [9.0, 9.0]]), demo_initial_velocity=False
+    )
     task = SimpleNamespace(initial_object_state={
         "object_roots": {"cup": [0.1, 0.2, 1.0, *quat]}, "object_joints": {"lid": 0.4},
     })
@@ -145,6 +147,8 @@ def test_first_state_must_be_the_evaluation_initial_state_at_rest():
     check_initial_state(states(), False, program, task, columns)
     with pytest.raises(RuntimeError, match="at rest"):
         check_initial_state(states(), True, program, task, columns)
+    program.demo_initial_velocity = True
+    check_initial_state(states(), True, program, task, columns)
     for key in ("robot_q", "object_root_poses", "object_q"):
         moved = states()
         moved[key][..., 0] += 1e-3

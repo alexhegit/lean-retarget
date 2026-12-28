@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from leanretarget.contracts.reference import JOINT_UNITS, POSE_UNIT, joint_columns
-from leanretarget.fields import mapping, read_json
+from leanretarget.fields import mapping, read_json, unit_axis
 from leanretarget.kinematic_retarget.robot_assets import URDF_FORMATS
 from leanretarget.object_kinematics import quaternion_multiply
 
@@ -61,9 +61,13 @@ class SourceWindow:
 
 @dataclass(frozen=True, slots=True)
 class ReferenceOptions:
-    """Explore-only task-clock choices for the bench-native reference bundle."""
+    """How the reference is sampled, how it starts, and what of the objects it does not define."""
 
     task_fps: float = 30.0
+    # Start with the velocity of the demonstration instead of at rest.
+    demo_initial_velocity: bool = False
+    # Unit axis in the object frame; rotation errors of the objects about it are ignored.
+    ignored_rotation_axis: tuple[float, float, float] | None = None
 
     def __post_init__(self) -> None:
         """Require one positive finite task frequency.
@@ -80,13 +84,16 @@ class ReferenceOptions:
             or self.task_fps <= 0.0
         ):
             raise ValueError("reference.task_fps must be finite and positive")
+        if type(self.demo_initial_velocity) is not bool:
+            raise TypeError("start_moving must be true or false")
 
     @classmethod
     def from_mapping(cls, value: Mapping[str, object]) -> ReferenceOptions:
-        """Build task-clock choices from the Explore Hydra mapping.
+        """Build the reference options from the mapping that controllers store.
 
         Args:
-            value: Mapping containing ``task_fps``.
+            value: Mapping with ``task_fps`` and, except in older controllers, ``start_moving``
+                and ``symmetry_axis`` (the ignored rotation axis).
 
         Returns:
             Validated reference options.
@@ -94,12 +101,16 @@ class ReferenceOptions:
         # Configurations saved before December 2026 carry the removed time scaling, always off.
         if value.get("time_scaling", {"mode": "none"})["mode"] != "none":
             raise ValueError("the reference clock cannot be rescaled")
-        if set(value) - {"time_scaling"} != {"task_fps"}:
-            raise ValueError("reference options are task_fps only")
+        unknown = set(value) - {"time_scaling", "task_fps", "start_moving", "symmetry_axis"}
+        if unknown or "task_fps" not in value:
+            raise ValueError("reference options are task_fps, start_moving and symmetry_axis")
         raw = value["task_fps"]
         if isinstance(raw, bool):
             raise TypeError("reference.task_fps must be numeric")
-        return cls(task_fps=float(raw))
+        return cls(
+            task_fps=float(raw), demo_initial_velocity=value.get("start_moving", False),
+            ignored_rotation_axis=unit_axis(value.get("symmetry_axis")),
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -235,6 +246,8 @@ class TrackingReferenceBundle:
     # Components of a hand the task does not use: held at their constant reference (parking)
     # pose, with no human target. Robot components and the joint order still cover them.
     parked_components: tuple[str, ...] = ()
+    demo_initial_velocity: bool = False
+    ignored_rotation_axis: tuple[float, float, float] | None = None
 
     def parked_joint_names(self) -> tuple[str, ...]:
         """Joints of the parked components, in MJCF order."""
@@ -808,6 +821,11 @@ def load_reference_bundle(
             float(a["control_dt_s"]), 1 / reference_options.task_fps, atol=1e-9, rtol=0
         ):
             raise ValueError("action / reference control timestep mismatch; no resampling")
+        first = a["reference_robot_dq"][:2]
+        if first.any() and first[0].any() != reference_options.demo_initial_velocity:
+            raise ValueError(
+                "initial_velocity differs from the action retarget; solve the actions again"
+            )
         resolved_window = saved_reference_window(a["reference_source_timestamps"], window)
         selected = slice(resolved_window.start_index, resolved_window.stop_index)
         task_timestamps = a["state_timestamps"][selected]
@@ -845,16 +863,17 @@ def load_reference_bundle(
         query_times = task_timestamps
         reference_plan = _target_plan(source_times, query_times)
         human_plan = _target_plan(np.asarray(demo.timestamps, dtype=np.float64), query_times)
+        demo_velocity = reference_options.demo_initial_velocity
 
         def sample_joint(values: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
             values = np.asarray(values, dtype=np.float64)[selected]
             q = linear_resample(values, reference_plan)
-            return q, _timestamp_derivative(q, task_timestamps)
+            return q, _timestamp_derivative(q, task_timestamps, demo_velocity)
 
         def sample_pose(values: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
             values = np.asarray(values, dtype=np.float64)[selected]
             pose = _resample_pose(values, reference_plan)
-            twist = _pose_twist(pose, task_timestamps)
+            twist = _pose_twist(pose, task_timestamps, demo_velocity)
             return pose, twist
 
         human_hands: dict[str, HumanHandReference] = {}
@@ -882,10 +901,10 @@ def load_reference_bundle(
             for unit, qc, vc in zip(component.joint_units, q_columns, v_columns, strict=True):
                 if unit == POSE_UNIT:
                     q[:, qc] = _resample_pose(values[:, qc], reference_plan)
-                    dq[:, vc] = _pose_body_velocity(q[:, qc], task_timestamps)
+                    dq[:, vc] = _pose_body_velocity(q[:, qc], task_timestamps, demo_velocity)
                 else:
                     q[:, qc] = linear_resample(values[:, qc], reference_plan)
-                    dq[:, vc] = _timestamp_derivative(q[:, qc], task_timestamps)
+                    dq[:, vc] = _timestamp_derivative(q[:, qc], task_timestamps, demo_velocity)
             return q, dq
 
         robot_components: dict[str, RobotComponentReference] = {}
@@ -991,6 +1010,8 @@ def load_reference_bundle(
         objects=objects,
         source_window=resolved_window,
         task_fps=reference_options.task_fps,
+        demo_initial_velocity=reference_options.demo_initial_velocity,
+        ignored_rotation_axis=reference_options.ignored_rotation_axis,
         task_timestamps=task_timestamps,
         query_times=query_times,
         human_hands=human_hands,
@@ -1077,12 +1098,15 @@ def _resample_pose(poses: np.ndarray, plan: object) -> np.ndarray:
     )
 
 
-def _timestamp_derivative(values: np.ndarray, timestamps: np.ndarray) -> np.ndarray:
+def _timestamp_derivative(
+    values: np.ndarray, timestamps: np.ndarray, demo_initial_velocity: bool = False
+) -> np.ndarray:
     """Differentiate named scalar coordinates with a zero initial velocity.
 
     Args:
         values: Frame-major scalar coordinates.
         timestamps: Strictly increasing timestamps aligned with ``values``.
+        demo_initial_velocity: Give the first frame the velocity of the second instead of zero.
 
     Returns:
         Same-shape backward finite-difference velocities.
@@ -1090,10 +1114,14 @@ def _timestamp_derivative(values: np.ndarray, timestamps: np.ndarray) -> np.ndar
     result = np.zeros_like(values, dtype=np.float64)
     if values.shape[0] > 1:
         result[1:] = np.diff(values, axis=0) / np.diff(timestamps)[:, None]
+        if demo_initial_velocity:
+            result[0] = result[1]
     return np.ascontiguousarray(result)
 
 
-def _pose_body_velocity(poses: np.ndarray, timestamps: np.ndarray) -> np.ndarray:
+def _pose_body_velocity(
+    poses: np.ndarray, timestamps: np.ndarray, demo_initial_velocity: bool = False
+) -> np.ndarray:
     """Backward-difference velocity of a pose joint in MuJoCo's free-joint qvel convention.
 
     World linear velocity and body-frame angular velocity ``Log(q_{t-1}^-1 q_t) / dt``, zero
@@ -1112,15 +1140,20 @@ def _pose_body_velocity(poses: np.ndarray, timestamps: np.ndarray) -> np.ndarray
         safe = np.where(norm > 1e-12, norm, 1.0)
         result[1:, 3:] = np.where(norm > 1e-12, relative[:, 1:] / safe * angle, 2 * relative[:, 1:])
         result[1:, 3:] /= dt
+        if demo_initial_velocity:
+            result[0] = result[1]
     return np.ascontiguousarray(result)
 
 
-def _pose_twist(poses: np.ndarray, timestamps: np.ndarray) -> np.ndarray:
+def _pose_twist(
+    poses: np.ndarray, timestamps: np.ndarray, demo_initial_velocity: bool = False
+) -> np.ndarray:
     """Differentiate xyz+wxyz poses with a zero initial spatial velocity.
 
     Args:
         poses: Frame-major xyz+wxyz poses.
         timestamps: Strictly increasing timestamps aligned with ``poses``.
+        demo_initial_velocity: Give the first frame the velocity of the second instead of zero.
 
     Returns:
         Linear and angular velocity vectors with shape ``(T, 6)``.
@@ -1143,6 +1176,8 @@ def _pose_twist(poses: np.ndarray, timestamps: np.ndarray) -> np.ndarray:
         relative[nonzero, 1:] / vector_norm[nonzero, None] * angle[nonzero, None]
     )
     result[1:, 3:] = rotation_vector / dt[:, None]
+    if demo_initial_velocity:
+        result[0] = result[1]
     return np.ascontiguousarray(result)
 
 

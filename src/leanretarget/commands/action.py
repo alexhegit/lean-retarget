@@ -14,6 +14,7 @@ from leanretarget.artifacts.robot_kinematic_reference import load_robot_kinemati
 from leanretarget.commands.artifact_inputs import prepare_artifact_inputs
 from leanretarget.commands.base import CommandResult
 from leanretarget.contracts.action_retarget import ActionRetargetProduct
+from leanretarget.fields import is_demo_velocity
 from leanretarget.kinematic_retarget.robot_assets import bind_joint_scale, resolve_dof_scales
 from leanretarget.scene.articulated_scene import materialize_articulated_scene
 
@@ -94,6 +95,7 @@ class ActionCommand:
             simulator="mujoco",
             control_dt_s=settings.control_dt_s,
             sim_dt_s=settings.sim_dt_s,
+            demo_initial_velocity=is_demo_velocity(config.initial_velocity),
             loaded_reference=loaded,
         )
         requested = len(source.control_steps)

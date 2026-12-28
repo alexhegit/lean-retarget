@@ -132,7 +132,8 @@ def rollout(environment, actor, steps, *, parked=None):
 
 
 def check_initial_state(states, moving, program, task, columns):
-    """The first state is the evaluation's: the proposed robot pose, objects at frame 0, at rest."""
+    """The first state is the evaluation's: the proposed robot pose, objects at frame 0, at rest
+    unless the sequence starts with the velocity of the demonstration."""
     start = task.initial_object_state
     roots = np.array(list(start["object_roots"].values())).reshape(-1, 7)
     roots[:, 3:] *= np.sign(np.sum(roots[:, 3:] * states["object_root_poses"][0][:, 3:], axis=1))[
@@ -149,7 +150,7 @@ def check_initial_state(states, moving, program, task, columns):
     for key, value in expected.items():
         if not np.allclose(states[key][0], value, rtol=0, atol=INITIAL_TOLERANCE):
             raise RuntimeError(f"The rollout does not start at the evaluation initial {key}")
-    if moving:
+    if moving and not program.demo_initial_velocity:
         raise RuntimeError("The rollout does not start at rest")
 
 

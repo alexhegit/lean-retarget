@@ -14,7 +14,7 @@ from leanretarget.scene.poses import compose_poses, invert_pose, transform_point
 from leanretarget.visualization.mjcf import RobotMesh, component_qpos, robot_meshes
 from leanretarget.visualization.robot_asset_mano import OpenManoOverlay, build_open_mano_overlays
 
-SUPPORTED_ROBOTS = ("vw_free_sharpa_wave",)
+SUPPORTED_ROBOTS = ("vw_free_sharpa_wave", "vw_free_wuji_hand2_2")
 FINGERS = ("index", "middle", "ring", "pinky")
 
 

@@ -548,7 +548,7 @@ def materialize_scene_job(
                 "timestamp_s": float(bundle.task_timestamps[0]),
                 "robot_joint_q": robot_q,
                 "objects": initial_objects,
-                "initial_velocity": "zero",
+                "initial_velocity": "reference" if bundle.demo_initial_velocity else "zero",
                 "mjcf_keyframe": INITIAL_KEYFRAME_NAME,
                 "unilab_reset_contract": ("explicit_set_state_from_reference_initial_keyframe"),
             },
@@ -815,6 +815,7 @@ def _write_task_program(
             "frame_count": bundle.frame_count,
             "max_episode_steps": max_episode_steps,
             "timestamps_key": "timestamps",
+            **({"start_moving": True} if bundle.demo_initial_velocity else {}),
             **(
                 {"source_timestamps_key": "source_timestamps"}
                 if "source_timestamps" in arrays
@@ -891,6 +892,10 @@ def _write_task_program(
             "dq_key": "object_dq",
             "wrist_target_pose_key": "wrist_target_pose",
             "tracking_parts": tracking_parts,
+            **(
+                {"symmetry_axis": list(bundle.ignored_rotation_axis)}
+                if bundle.ignored_rotation_axis else {}
+            ),
             **({"contact_reference": contact_reference} if contact_reference else {}),
             **({"flashchord_contact": flashchord_record} if flashchord_record else {}),
             **(

@@ -174,5 +174,6 @@ def bootstrap_robot_registry() -> RobotAssetRegistry:
     """
     registry = RobotAssetRegistry()
     # Robots by their h2r name; the hands present come from the task's robot package.
-    registry.register("vw_free_sharpa_wave", build_configured_robot_asset)
+    for name in ("vw_free_sharpa_wave", "vw_free_wuji_hand2_2"):
+        registry.register(name, build_configured_robot_asset)
     return registry

@@ -138,6 +138,7 @@ _OWNERS: Mapping[str, tuple[str, ...]] = {
     "robot": ("kinematic", "action", "rl_train"),
     "artifact_input": _EVERY_STAGE[1:],
     "seed": _EVERY_STAGE,
+    "initial_velocity": ("action", "rl_train"),
     "hydra": _EVERY_STAGE,
 }
 # Set by the pipeline itself.

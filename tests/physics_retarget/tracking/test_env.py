@@ -50,7 +50,7 @@ def test_success_guided_sampling_attributes_outcome_to_physical_start_before_res
     np.testing.assert_array_equal(state["robot_q"][:, 0], [2, 2, 5, 7])
     np.testing.assert_array_equal(state["robot_dq"][:, 0], [-2, -2, -5, -7])
     task._autoreset_reset_active = True
-    task._snapshot = lambda: {}
+    task._snapshot = lambda indices: {}
     task._observation_buffer = SimpleNamespace(reset=lambda *args, **kwargs: None)
     task._observation = lambda *args, **kwargs: {"obs": torch.zeros((4, 1))}
     task.observation_manager.reset(torch.arange(4))
@@ -682,7 +682,8 @@ def test_task_reward_logs_sum_to_step_reward(
     points[1, :, 0] = 0.06  # Position and orientation fail together in one environment.
     angles = torch.zeros(batch, 2)
     angles[1, 1] = np.deg2rad(31)
-    task._snapshot = lambda: snapshot
+    task._snapshot = lambda indices: snapshot
+    task._ignored_rotation_axis = None
     task._reference_state = lambda indices: dict(
         object_q=torch.zeros(batch, 0), object_root_pose=root,
     )

@@ -1,0 +1,378 @@
+# Wuji Hand 2.2 with gloves and two free wrists (h2r set1-v0.5).
+name: vw_free_wuji_hand2_2
+sim_hz: 240  # Action retargeting and RL physics.
+source: {task: '${oc.env:LEANRETARGET_H2R_TASK,null}'}
+
+# Use the flat MANO zero pose and shape, with the fingers naturally spread.
+# Align the middle MCP-to-pad directions, then rotate about the local Wuji wrist X
+# axis (+3.2 deg right, -3.2 deg left) to bring the backs of the hands closer.
+# Translate last to match the index pad to MANO vertex 327 (right) or 332 (left).
+# Offsets target the MJCF wrist bodies. The 20.5 mm measurement shift belongs to h2r evaluation.
+# IK limits in radians follow Sharpa's effective ranges for the four fingers.
+# Prevent hyperextension at the two distal joints of each digit, including thumb MCP and IP.
+# Thumb CMC flexion -10 to 70 deg preserves opposition while limiting extension.
+# Limit CMC abduction to +/-20 deg on both hands.
+components:
+  right_hand:
+    hand_side: right
+    landmark_sites:
+      thumb_tip: right_thumb_fingertip
+      index_tip: right_index_fingertip
+      middle_tip: right_middle_fingertip
+      ring_tip: right_ring_fingertip
+      pinky_tip: right_pinky_fingertip
+    finger_joint_groups:
+      thumb: [right_thumb_cmc_flex, right_thumb_cmc_abd, right_thumb_mcp, right_thumb_ip]
+      index: [right_index_finger_mcp_flex, right_index_finger_mcp_abd, right_index_finger_pip, right_index_finger_dip]
+      middle: [right_middle_finger_mcp_flex, right_middle_finger_mcp_abd, right_middle_finger_pip, right_middle_finger_dip]
+      ring: [right_ring_finger_mcp_flex, right_ring_finger_mcp_abd, right_ring_finger_pip, right_ring_finger_dip]
+      pinky: [right_pinky_mcp_flex, right_pinky_mcp_abd, right_pinky_pip, right_pinky_dip]
+    joint_limit_overrides:
+      right_thumb_cmc_flex: {lower: -0.174532925199, upper: 1.221730476396}
+      right_thumb_cmc_abd: {lower: -0.349065850399, upper: 0.349065850399}
+      right_thumb_mcp: {lower: 0.0, upper: 1.3963}
+      right_thumb_ip: {lower: 0.0}
+      right_index_finger_mcp_flex: {lower: -0.174532925199}
+      right_index_finger_mcp_abd: {lower: -0.3491, upper: 0.3491}
+      right_index_finger_pip: {lower: 0.0, upper: 1.7453}
+      right_index_finger_dip: {lower: 0.0, upper: 1.3963}
+      right_middle_finger_mcp_flex: {lower: -0.174532925199}
+      right_middle_finger_mcp_abd: {lower: -0.2618, upper: 0.3491}
+      right_middle_finger_pip: {lower: 0.0, upper: 1.7453}
+      right_middle_finger_dip: {lower: 0.0, upper: 1.3963}
+      right_ring_finger_mcp_flex: {lower: -0.174532925199}
+      right_ring_finger_mcp_abd: {lower: -0.1745, upper: 0.3491}
+      right_ring_finger_pip: {lower: 0.0, upper: 1.7453}
+      right_ring_finger_dip: {lower: 0.0, upper: 1.3963}
+      right_pinky_mcp_flex: {lower: -0.174532925199}
+      right_pinky_mcp_abd: {lower: -0.261799387799, upper: 0.3491}
+      right_pinky_pip: {lower: 0.0, upper: 1.7453}
+      right_pinky_dip: {lower: 0.0, upper: 1.3963}
+    wrist_position_offset_xyz: [0.011827951403, 0.009997340137, 0.014826433219]
+    wrist_orientation_offset_wxyz: [0.037189007512, -0.63533246692, -0.048690619703, -0.769804428248]
+  left_hand:
+    hand_side: left
+    landmark_sites:
+      thumb_tip: left_thumb_fingertip
+      index_tip: left_index_fingertip
+      middle_tip: left_middle_fingertip
+      ring_tip: left_ring_fingertip
+      pinky_tip: left_pinky_fingertip
+    finger_joint_groups:
+      thumb: [left_thumb_cmc_flex, left_thumb_cmc_abd, left_thumb_mcp, left_thumb_ip]
+      index: [left_index_finger_mcp_flex, left_index_finger_mcp_abd, left_index_finger_pip, left_index_finger_dip]
+      middle: [left_middle_finger_mcp_flex, left_middle_finger_mcp_abd, left_middle_finger_pip, left_middle_finger_dip]
+      ring: [left_ring_finger_mcp_flex, left_ring_finger_mcp_abd, left_ring_finger_pip, left_ring_finger_dip]
+      pinky: [left_pinky_mcp_flex, left_pinky_mcp_abd, left_pinky_pip, left_pinky_dip]
+    joint_limit_overrides:
+      left_thumb_cmc_flex: {lower: -0.174532925199, upper: 1.221730476396}
+      left_thumb_cmc_abd: {lower: -0.349065850399, upper: 0.349065850399}
+      left_thumb_mcp: {lower: 0.0, upper: 1.3963}
+      left_thumb_ip: {lower: 0.0}
+      left_index_finger_mcp_flex: {lower: -0.174532925199}
+      left_index_finger_mcp_abd: {lower: -0.3491, upper: 0.3491}
+      left_index_finger_pip: {lower: 0.0, upper: 1.7453}
+      left_index_finger_dip: {lower: 0.0, upper: 1.3963}
+      left_middle_finger_mcp_flex: {lower: -0.174532925199}
+      left_middle_finger_mcp_abd: {lower: -0.2618, upper: 0.3491}
+      left_middle_finger_pip: {lower: 0.0, upper: 1.7453}
+      left_middle_finger_dip: {lower: 0.0, upper: 1.3963}
+      left_ring_finger_mcp_flex: {lower: -0.174532925199}
+      left_ring_finger_mcp_abd: {lower: -0.1745, upper: 0.3491}
+      left_ring_finger_pip: {lower: 0.0, upper: 1.7453}
+      left_ring_finger_dip: {lower: 0.0, upper: 1.3963}
+      left_pinky_mcp_flex: {lower: -0.174532925199}
+      left_pinky_mcp_abd: {lower: -0.261799387799, upper: 0.3491}
+      left_pinky_pip: {lower: 0.0, upper: 1.7453}
+      left_pinky_dip: {lower: 0.0, upper: 1.3963}
+    wrist_position_offset_xyz: [-0.012873256317, 0.008496500295, 0.013710087506]
+    wrist_orientation_offset_wxyz: [0.769804428248, -0.048690619703, -0.63533246692, -0.037189007512]
+
+# Park the unused hand above the scene with fingers in the MJCF zero pose.
+parking_pose:
+  left:
+    left_wrist_joint: [0.0, 0.0, 3.0, 1.0, 0.0, 0.0, 0.0]
+    left_thumb_cmc_flex: 0.0
+    left_thumb_cmc_abd: 0.0
+    left_thumb_mcp: 0.0
+    left_thumb_ip: 0.0
+    left_index_finger_mcp_flex: 0.0
+    left_index_finger_mcp_abd: 0.0
+    left_index_finger_pip: 0.0
+    left_index_finger_dip: 0.0
+    left_middle_finger_mcp_flex: 0.0
+    left_middle_finger_mcp_abd: 0.0
+    left_middle_finger_pip: 0.0
+    left_middle_finger_dip: 0.0
+    left_ring_finger_mcp_flex: 0.0
+    left_ring_finger_mcp_abd: 0.0
+    left_ring_finger_pip: 0.0
+    left_ring_finger_dip: 0.0
+    left_pinky_mcp_flex: 0.0
+    left_pinky_mcp_abd: 0.0
+    left_pinky_pip: 0.0
+    left_pinky_dip: 0.0
+  right:
+    right_wrist_joint: [0.0, 0.0, 3.0, 1.0, 0.0, 0.0, 0.0]
+    right_thumb_cmc_flex: 0.0
+    right_thumb_cmc_abd: 0.0
+    right_thumb_mcp: 0.0
+    right_thumb_ip: 0.0
+    right_index_finger_mcp_flex: 0.0
+    right_index_finger_mcp_abd: 0.0
+    right_index_finger_pip: 0.0
+    right_index_finger_dip: 0.0
+    right_middle_finger_mcp_flex: 0.0
+    right_middle_finger_mcp_abd: 0.0
+    right_middle_finger_pip: 0.0
+    right_middle_finger_dip: 0.0
+    right_ring_finger_mcp_flex: 0.0
+    right_ring_finger_mcp_abd: 0.0
+    right_ring_finger_pip: 0.0
+    right_ring_finger_dip: 0.0
+    right_pinky_mcp_flex: 0.0
+    right_pinky_mcp_abd: 0.0
+    right_pinky_pip: 0.0
+    right_pinky_dip: 0.0
+
+# Lean IK only. Omit any field or group to inherit its value from lean_ik.yaml.
+kinematic_retarget:
+  manual_weights:
+    wrist: 0.1
+
+  term_weighting:
+    wrist:  {a: 1.0, b: 1.0, c: 0.0, x_thres_m: 0.02, sigma_m: 0.02}
+    thumb:  {a: 0.3, b: 1.0, c: 0.0, x_thres_m: 0.02, sigma_m: 0.02}
+    index:  {a: 1.0, b: 1.0, c: 0.0, x_thres_m: 0.02, sigma_m: 0.02}
+    middle: {a: 1.0, b: 1.0, c: 0.0, x_thres_m: 0.02, sigma_m: 0.02}
+    ring:   {a: 1.0, b: 1.0, c: 0.0, x_thres_m: 0.02, sigma_m: 0.02}
+    pinky:  {a: 1.0, b: 1.0, c: 0.0, x_thres_m: 0.02, sigma_m: 0.02}
+
+# Start with the same per-DOF scales as vw_free_sharpa_wave (translation in m, angles in rad).
+joint_scales:
+  kinematic_retarget:
+    sequential_velocity:
+      arm: {translation: 1.0, rotation: 3.0}
+      fingers: 1.0
+      joint_overrides: {}
+    full_traj_velocity:
+      arm: {translation: 0.1, rotation: 0.3}
+      fingers: 1.0
+      joint_overrides: {}
+    full_traj_step:
+      unit: rad
+      arm: {translation: 0.02, rotation: 0.15}
+      fingers: 0.15
+      joint_overrides: {}
+  action_retarget_acceleration:
+    arm: {translation: 0.5, rotation: 3.0}
+    fingers: 1.0
+    joint_overrides: {}
+  action_retarget_position: &action_tracking_scale
+    arm: {translation: 0.0522233, rotation: 0.3015113}
+    fingers: 1.0
+    joint_overrides: {}
+  action_retarget_velocity: *action_tracking_scale
+  rl_target_acceleration:
+    arm: {translation: 0.05, rotation: 0.3}
+    fingers: 0.5
+    joint_overrides: {}
+  rl_action_residual:
+    arm: {translation: 0.06666666666666667, rotation: 0.21333333333333335}
+    fingers: 0.21333333333333335
+    joint_overrides: {}
+
+representations:
+  urdf:
+    consumers: [kinematic]
+    semantics:
+      human_fingertip_keypoints: surface
+      mano_fingers_together: false
+      wrist_tracking: &wuji_wrists
+        right_hand:
+          tracking_body: right_wrist
+          tracking_pose: &wrist_origin {xyz: [0.0, 0.0, 0.0], wxyz: [1.0, 0.0, 0.0, 0.0]}
+        left_hand:
+          tracking_body: left_wrist
+          tracking_pose: *wrist_origin
+      # Joint frames and fingertip pad markers are already at the tracking points.
+      mano21_tracking_frames: &wuji_mano21_tracking_frames
+        right_hand:
+          wrist: from_wrist_calibration
+          thumb_cmc: {body: right_thumb_proximal, xyz: [0.0, 0.0, 0.0]}
+          thumb_mcp: {body: right_thumb_middle, xyz: [0.0, 0.0, 0.0]}
+          thumb_ip: {body: right_thumb_distal, xyz: [0.0, 0.0, 0.0]}
+          thumb_tip: {body: right_thumb_fingertip, xyz: [0.0, 0.0, 0.0]}
+          index_mcp: {body: right_index_finger_proximal, xyz: [0.0, 0.0, 0.0]}
+          index_pip: {body: right_index_finger_middle, xyz: [0.0, 0.0, 0.0]}
+          index_dip: {body: right_index_finger_distal, xyz: [0.0, 0.0, 0.0]}
+          index_tip: {body: right_index_fingertip, xyz: [0.0, 0.0, 0.0]}
+          middle_mcp: {body: right_middle_finger_proximal, xyz: [0.0, 0.0, 0.0]}
+          middle_pip: {body: right_middle_finger_middle, xyz: [0.0, 0.0, 0.0]}
+          middle_dip: {body: right_middle_finger_distal, xyz: [0.0, 0.0, 0.0]}
+          middle_tip: {body: right_middle_fingertip, xyz: [0.0, 0.0, 0.0]}
+          ring_mcp: {body: right_ring_finger_proximal, xyz: [0.0, 0.0, 0.0]}
+          ring_pip: {body: right_ring_finger_middle, xyz: [0.0, 0.0, 0.0]}
+          ring_dip: {body: right_ring_finger_distal, xyz: [0.0, 0.0, 0.0]}
+          ring_tip: {body: right_ring_fingertip, xyz: [0.0, 0.0, 0.0]}
+          pinky_mcp: {body: right_pinky_proximal, xyz: [0.0, 0.0, 0.0]}
+          pinky_pip: {body: right_pinky_middle, xyz: [0.0, 0.0, 0.0]}
+          pinky_dip: {body: right_pinky_distal, xyz: [0.0, 0.0, 0.0]}
+          pinky_tip: {body: right_pinky_fingertip, xyz: [0.0, 0.0, 0.0]}
+        left_hand:
+          wrist: from_wrist_calibration
+          thumb_cmc: {body: left_thumb_proximal, xyz: [0.0, 0.0, 0.0]}
+          thumb_mcp: {body: left_thumb_middle, xyz: [0.0, 0.0, 0.0]}
+          thumb_ip: {body: left_thumb_distal, xyz: [0.0, 0.0, 0.0]}
+          thumb_tip: {body: left_thumb_fingertip, xyz: [0.0, 0.0, 0.0]}
+          index_mcp: {body: left_index_finger_proximal, xyz: [0.0, 0.0, 0.0]}
+          index_pip: {body: left_index_finger_middle, xyz: [0.0, 0.0, 0.0]}
+          index_dip: {body: left_index_finger_distal, xyz: [0.0, 0.0, 0.0]}
+          index_tip: {body: left_index_fingertip, xyz: [0.0, 0.0, 0.0]}
+          middle_mcp: {body: left_middle_finger_proximal, xyz: [0.0, 0.0, 0.0]}
+          middle_pip: {body: left_middle_finger_middle, xyz: [0.0, 0.0, 0.0]}
+          middle_dip: {body: left_middle_finger_distal, xyz: [0.0, 0.0, 0.0]}
+          middle_tip: {body: left_middle_fingertip, xyz: [0.0, 0.0, 0.0]}
+          ring_mcp: {body: left_ring_finger_proximal, xyz: [0.0, 0.0, 0.0]}
+          ring_pip: {body: left_ring_finger_middle, xyz: [0.0, 0.0, 0.0]}
+          ring_dip: {body: left_ring_finger_distal, xyz: [0.0, 0.0, 0.0]}
+          ring_tip: {body: left_ring_fingertip, xyz: [0.0, 0.0, 0.0]}
+          pinky_mcp: {body: left_pinky_proximal, xyz: [0.0, 0.0, 0.0]}
+          pinky_pip: {body: left_pinky_middle, xyz: [0.0, 0.0, 0.0]}
+          pinky_dip: {body: left_pinky_distal, xyz: [0.0, 0.0, 0.0]}
+          pinky_tip: {body: left_pinky_fingertip, xyz: [0.0, 0.0, 0.0]}
+  mjcf:
+    consumers: [kinematic, kinematic_validation, planning_training, evaluation, visualization]
+    semantics:
+      human_fingertip_keypoints: surface
+      wrist_tracking: *wuji_wrists
+      rl_wrist_pose: *wuji_wrists
+      mano21_tracking_frames: *wuji_mano21_tracking_frames
+      fingertip_contact_bodies:
+        right_thumb_fingertip: right_thumb_distal
+        right_index_fingertip: right_index_finger_distal
+        right_middle_fingertip: right_middle_finger_distal
+        right_ring_fingertip: right_ring_finger_distal
+        right_pinky_fingertip: right_pinky_distal
+        left_thumb_fingertip: left_thumb_distal
+        left_index_fingertip: left_index_finger_distal
+        left_middle_fingertip: left_middle_finger_distal
+        left_ring_fingertip: left_ring_finger_distal
+        left_pinky_fingertip: left_pinky_distal
+
+# Group each glove cover with the segment it moves with.
+contact_mapping:
+  robot: ${..name}
+  components:
+    right_hand:
+      hand_side: right
+      groups:
+        thumb_metacarpal:
+          human_segments: [thumb_metacarpal]
+          robot_links: [right_thumb_proximal, right_thumb_proximal_abd, right_thumb_palm_cover]
+        thumb_proximal:
+          human_segments: [thumb_proximal]
+          robot_links: [right_thumb_middle, right_thumb_middle_cover]
+        thumb_distal:
+          human_segments: [thumb_distal]
+          robot_links: [right_thumb_distal, right_thumb_tip_sensor_frame]
+        index_proximal:
+          human_segments: [index_proximal]
+          robot_links: [right_index_finger_proximal, right_index_finger_proximal_abd, right_index_palm_cover,
+            right_index_finger_proximal_abd_cover]
+        index_middle:
+          human_segments: [index_middle]
+          robot_links: [right_index_finger_middle, right_index_finger_middle_cover]
+        index_distal:
+          human_segments: [index_distal]
+          robot_links: [right_index_finger_distal, right_index_finger_tip_sensor_frame]
+        middle_proximal:
+          human_segments: [middle_proximal]
+          robot_links: [right_middle_finger_proximal, right_middle_finger_proximal_abd, right_middle_palm_cover,
+            right_middle_finger_proximal_abd_cover]
+        middle_middle:
+          human_segments: [middle_middle]
+          robot_links: [right_middle_finger_middle, right_middle_finger_middle_cover]
+        middle_distal:
+          human_segments: [middle_distal]
+          robot_links: [right_middle_finger_distal, right_middle_finger_tip_sensor_frame]
+        ring_proximal:
+          human_segments: [ring_proximal]
+          robot_links: [right_ring_finger_proximal, right_ring_finger_proximal_abd, right_ring_palm_cover,
+            right_ring_finger_proximal_abd_cover]
+        ring_middle:
+          human_segments: [ring_middle]
+          robot_links: [right_ring_finger_middle, right_ring_finger_middle_cover]
+        ring_distal:
+          human_segments: [ring_distal]
+          robot_links: [right_ring_finger_distal, right_ring_finger_tip_sensor_frame]
+        pinky_proximal:
+          human_segments: [pinky_proximal]
+          robot_links: [right_pinky_proximal, right_pinky_proximal_abd, right_pinky_proximal_cover,
+            right_pinky_proximal_abd_cover]
+        pinky_middle:
+          human_segments: [pinky_middle]
+          robot_links: [right_pinky_middle, right_pinky_middle_cover]
+        pinky_distal:
+          human_segments: [pinky_distal]
+          robot_links: [right_pinky_distal, right_pinky_tip_sensor_frame]
+        palm:
+          human_segments: [palm]
+          robot_links: [right_wrist, right_adductor_pollicis_cover, right_thenar_cover, right_midpalm_cover,
+            right_hypothenar_cover, right_palm_index_cover, right_palm_middle_cover, right_palm_ring_cover]
+    left_hand:
+      hand_side: left
+      groups:
+        thumb_metacarpal:
+          human_segments: [thumb_metacarpal]
+          robot_links: [left_thumb_proximal, left_thumb_proximal_abd, left_thumb_palm_cover]
+        thumb_proximal:
+          human_segments: [thumb_proximal]
+          robot_links: [left_thumb_middle, left_thumb_middle_cover]
+        thumb_distal:
+          human_segments: [thumb_distal]
+          robot_links: [left_thumb_distal, left_thumb_tip_sensor_frame]
+        index_proximal:
+          human_segments: [index_proximal]
+          robot_links: [left_index_finger_proximal, left_index_finger_proximal_abd, left_index_palm_cover,
+            left_index_finger_proximal_abd_cover]
+        index_middle:
+          human_segments: [index_middle]
+          robot_links: [left_index_finger_middle, left_index_finger_middle_cover]
+        index_distal:
+          human_segments: [index_distal]
+          robot_links: [left_index_finger_distal, left_index_finger_tip_sensor_frame]
+        middle_proximal:
+          human_segments: [middle_proximal]
+          robot_links: [left_middle_finger_proximal, left_middle_finger_proximal_abd, left_middle_palm_cover,
+            left_middle_finger_proximal_abd_cover]
+        middle_middle:
+          human_segments: [middle_middle]
+          robot_links: [left_middle_finger_middle, left_middle_finger_middle_cover]
+        middle_distal:
+          human_segments: [middle_distal]
+          robot_links: [left_middle_finger_distal, left_middle_finger_tip_sensor_frame]
+        ring_proximal:
+          human_segments: [ring_proximal]
+          robot_links: [left_ring_finger_proximal, left_ring_finger_proximal_abd, left_ring_palm_cover,
+            left_ring_finger_proximal_abd_cover]
+        ring_middle:
+          human_segments: [ring_middle]
+          robot_links: [left_ring_finger_middle, left_ring_finger_middle_cover]
+        ring_distal:
+          human_segments: [ring_distal]
+          robot_links: [left_ring_finger_distal, left_ring_finger_tip_sensor_frame]
+        pinky_proximal:
+          human_segments: [pinky_proximal]
+          robot_links: [left_pinky_proximal, left_pinky_proximal_abd, left_pinky_proximal_cover,
+            left_pinky_proximal_abd_cover]
+        pinky_middle:
+          human_segments: [pinky_middle]
+          robot_links: [left_pinky_middle, left_pinky_middle_cover]
+        pinky_distal:
+          human_segments: [pinky_distal]
+          robot_links: [left_pinky_distal, left_pinky_tip_sensor_frame]
+        palm:
+          human_segments: [palm]
+          robot_links: [left_wrist, left_adductor_pollicis_cover, left_thenar_cover, left_midpalm_cover,
+            left_hypothenar_cover, left_palm_index_cover, left_palm_middle_cover, left_palm_ring_cover]

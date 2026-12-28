@@ -33,6 +33,11 @@ def load_deployment(context_path):
     """A deployed controller's context, its task program and the binding of the task it tracks."""
     context = read_context(Path(context_path))
     program = load_task_program(context["task_spec"])
+    if program.demo_initial_velocity:
+        raise ValueError(
+            "h2r-bench starts every sequence at rest; it cannot evaluate a controller that was "
+            "trained with initial_velocity=demo"
+        )
     reference = load_robot_kinematic_reference_artifact(Path(context["reference_path"]))
     return context, program, h2r_binding(reference.source.postprocessed.demo)
 

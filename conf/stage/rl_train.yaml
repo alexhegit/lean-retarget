@@ -40,6 +40,14 @@ rl_train:
       end_s: null
     reference:
       task_fps: 30.0
+      initial_velocity: ${initial_velocity}
+      # true: ignore rotation errors of the objects about their own axis [x, y, z], given in the
+      # object frame, such as [0, 1, 0] for a pen along y. Observations, rewards, terminations and
+      # the validation do not see them; h2r-bench still counts them. One axis for all objects,
+      # which must be rigid; it should pass through the origin of the object frame.
+      ignore_object_axis_rotation_error:
+        enabled: false
+        axis: null
     environment:
       sim_dt_s: ${leanretarget_sim_dt:${robot.sim_hz}}
       control_decimation: ${leanretarget_decimation:${.sim_dt_s},${..reference.task_fps}}

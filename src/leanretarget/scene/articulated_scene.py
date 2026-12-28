@@ -112,6 +112,7 @@ def materialize_articulated_scene(
     simulator,
     control_dt_s=1 / 30,
     sim_dt_s=1 / 120,
+    demo_initial_velocity=False,
     loaded_reference=None,
 ):
     """Assemble the robot with complete source object dynamics.
@@ -133,7 +134,9 @@ def materialize_articulated_scene(
         reference_path=reference_path,
         robot_id=reference.robot_id,
         loaded_reference=loaded,
-        options=ReferenceOptions(task_fps=1 / control_dt_s),
+        options=ReferenceOptions(
+            task_fps=1 / control_dt_s, demo_initial_velocity=demo_initial_velocity
+        ),
     )
     task = load_bound_task(loaded.source.postprocessed.demo)
     parameters = nominal_scene_parameters(

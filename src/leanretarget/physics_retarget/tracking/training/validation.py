@@ -71,7 +71,7 @@ class Validation:
         if not np.isclose(program.timestamps[-1], self.task.duration_s, rtol=0, atol=1e-10):
             raise ValueError("Early stopping requires the full sequence")
         self.columns = state_columns(program, self.task)
-        self.metrics = ValidationMetrics(self.task)
+        self.metrics = ValidationMetrics(self.task, program.ignored_rotation_axis)
         # Scoring samples on the control grid need only the state after each control step.
         control = np.arange(program.frame_count) / program.task_fps
         self.control_grid = len(control) == len(self.metrics.times) and np.allclose(

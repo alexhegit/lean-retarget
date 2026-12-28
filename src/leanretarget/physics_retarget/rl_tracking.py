@@ -47,7 +47,7 @@ from leanretarget.physics_retarget.tracking.training.runtime import (
 )
 from leanretarget.visualization.camera import camera_options_from_mapping
 
-SUPPORTED_ROBOTS = ("vw_free_sharpa_wave",)
+SUPPORTED_ROBOTS = ("vw_free_sharpa_wave", "vw_free_wuji_hand2_2")
 
 
 @dataclass(slots=True)

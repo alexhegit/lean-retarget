@@ -8,6 +8,7 @@ from leanretarget.physics_retarget.tracking.terms.control import (
     residual_position_targets,
     target_low_pass,
 )
+from leanretarget.physics_retarget.tracking.terms.tensor_math import without_axis_rotation
 from leanretarget.physics_retarget.tracking.terms.tensor_observation import (
     NativeObservationBuffer,
     build_joint_group_observation,
@@ -91,13 +92,14 @@ class TrackingController:
                 )
             },
         )
-        self.buffer.reset(np.array([0]), **self._tensors(initial_state))
-        self.observation_phase = 0
         # The training task's float32 reference tensors, converted once.
         self.reference = {
             name: torch.tensor(getattr(p, name), dtype=torch.float32)
             for name in ("robot_q", "object_root_pose", "object_q")
         }
+        initial_state = self._observed(initial_state, 0)
+        self.buffer.reset(np.array([0]), **self._tensors(initial_state))
+        self.observation_phase = 0
         self.action_scales = torch.tensor(p.action_scales, dtype=torch.float32)
         if fast and supported(self):
             self._fast = FastStep(self, initial_state)
@@ -109,6 +111,19 @@ class TrackingController:
         return {
             name: torch.as_tensor(value, dtype=torch.float32) for name, value in state.items()
         }
+
+    def _observed(self, state, frame):
+        """The state as in training: without the rotation error about the ignored axis."""
+        if self.program.ignored_rotation_axis is None:
+            return state
+        import torch
+
+        current = torch.as_tensor(state["object_quat"], dtype=torch.float32)
+        rotation = without_axis_rotation(
+            current, self.reference["object_root_pose"][frame][..., 3:],
+            torch.tensor(self.program.ignored_rotation_axis, dtype=torch.float32),
+        )
+        return {**state, "object_quat": rotation.numpy()}
 
     def action(self, index: int) -> tuple:
         """Infer raw residuals and resolve this interval's reference targets.
@@ -184,8 +199,9 @@ class TrackingController:
 
     def update(self, state, index):
         """Append exactly one physical sample after a completed control interval."""
+        self.observation_phase = min(index + 1, self.program.frame_count - 1)
+        state = self._observed(state, self.observation_phase)
         if self._fast is not None:
             self._fast.update(state)
         else:
             self.buffer.update(**self._tensors(state))
-        self.observation_phase = min(index + 1, self.program.frame_count - 1)

@@ -27,7 +27,7 @@ LeanRetarget takes a task from [DexRetargetBench](https://github.com/DexRetarget
 
 This is the code of the paper [LeanRetarget: Are We Overcomplicating Physics-Based Dexterous Retargeting?](https://arxiv.org/abs/2612.40583) The [project page](https://lean-retarget.github.io/) explains the idea and shows the controllers of all 50 benchmark tasks in videos and in 3D. For the latest scores of all methods, see the [DexRetargetBench leaderboard](https://dexretargetbench.github.io/).
 
-For more demonstrations, see the [Retarget Gallery](https://github.com/lean-retarget/retarget-gallery). It uses LeanRetarget on motions from other papers and datasets, such as fast pen spinning, turning a Rubik's cube and cutting with scissors.
+For more demonstrations, see the [Retarget Gallery](https://github.com/lean-retarget/retarget-gallery). It uses LeanRetarget on motions from other papers and datasets, such as fast pen spinning, turning a Rubik's cube and cutting with scissors, with the Sharpa Wave and the Wuji Hand 2.2.
 
 ## Install
 

@@ -59,4 +59,12 @@ To choose which robot links correspond to which human segments, see [contact map
 +scene_physics.robot.actuator_ctrl_limited=true
 ```
 
+`object_joint_couplings` makes object joints follow others, for mechanisms that a tree of hinges cannot describe. For example, some cubies of a Rubik's cube turn with two layers; their own hinge has to follow the layer that they do not hang on:
+
+```text
++scene_physics.object_joint_couplings={turn_uf:turn_f}
+```
+
+h2r-bench does not know these couplings, so a controller trained with them cannot be evaluated there.
+
 Use the same values for action retargeting and training, and regenerate the actions after a change. The evaluation always uses its own scene, so these settings never affect the scores directly.

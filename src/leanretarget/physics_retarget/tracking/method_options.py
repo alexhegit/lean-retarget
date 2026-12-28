@@ -12,7 +12,7 @@ from collections.abc import Mapping
 from math import radians
 from typing import NamedTuple
 
-from leanretarget.fields import string_mapping
+from leanretarget.fields import is_demo_velocity, string_mapping
 from leanretarget.physics_retarget.tracking.terms.contacts import (
     contact_sensor_extra_forward_from_mapping,
 )
@@ -83,7 +83,7 @@ def options_from_settings(
 
     The options keep the form that trained controllers store: there, ``early_stopping`` belongs
     to ``training``, the terms of the reward and the termination are flat lists, and the two
-    object disturbances have older names.
+    object disturbances, the initial velocity and the ignored rotation axis have older names.
     """
     options = dict(settings)
     simulator = dict(string_mapping(options.pop("simulator"), "rl_train.simulator"))
@@ -93,11 +93,29 @@ def options_from_settings(
     }
     task = string_mapping(options["task"], "rl_train.task")
     options["task"] = {
-        **task, "reward": _stored_reward(task["reward"]),
+        **task, "reference": _stored_reference(task["reference"]),
+        "reward": _stored_reward(task["reward"]),
         "termination": _stored_termination(task["termination"]),
     }
     options["domain_randomization"] = _stored_randomization(options["domain_randomization"])
     return options, simulator
+
+
+def _stored_reference(settings: object) -> dict[str, object]:
+    """Name the initial velocity and the ignored rotation axis as controllers do."""
+    label = "rl_train.task.reference"
+    reference = dict(string_mapping(settings, label))
+    reference["start_moving"] = is_demo_velocity(reference.pop("initial_velocity"))
+    label = f"{label}.ignore_object_axis_rotation_error"
+    ignore = _exact(
+        reference.pop("ignore_object_axis_rotation_error"), {"enabled", "axis"}, label
+    )
+    if type(ignore["enabled"]) is not bool:
+        raise TypeError(f"{label}.enabled must be true or false")
+    if ignore["enabled"] and ignore["axis"] is None:
+        raise ValueError(f"{label} needs an axis, such as axis=[0,1,0]")
+    reference["symmetry_axis"] = ignore["axis"] if ignore["enabled"] else None
+    return reference
 
 
 def _stored_reward(settings: object) -> dict[str, object]:

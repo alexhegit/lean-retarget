@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from leanretarget.contracts.reference import JOINT_UNITS, POSE_UNIT, joint_columns
-from leanretarget.fields import mapping, positive_int
+from leanretarget.fields import mapping, positive_int, unit_axis
 from leanretarget.physics_retarget.tracking.terms.contacts import (
     contact_sensor_extra_forward_from_mapping,
 )
@@ -126,6 +126,12 @@ class TrackingTaskProgram:
     parked_joint_names: tuple[str, ...] = ()
     parked_joint_units: tuple[str, ...] = ()
     parked_q: np.ndarray | None = None
+    # The sequence starts with the velocity of the demonstration instead of at rest. Stored as
+    # clock.start_moving.
+    demo_initial_velocity: bool = False
+    # Unit axis in the object frame; rotation errors of the objects about it are ignored. Stored
+    # as target.symmetry_axis.
+    ignored_rotation_axis: tuple[float, float, float] | None = None
 
     @property
     def object_root_bodies(self):
@@ -505,6 +511,9 @@ def load_task_program(path: str | Path) -> TrackingTaskProgram:
         raise ValueError("a robot without pose joints needs its fixed root pose")
     if control.get("control_mode") != "joint_position_residual":
         raise ValueError("tracking program requires joint position control")
+    ignored_rotation_axis = unit_axis(target.get("symmetry_axis"))
+    if ignored_rotation_axis is not None and object_joint_names:
+        raise ValueError("ignore_object_axis_rotation_error needs rigid objects")
     return TrackingTaskProgram(
         action_base_q=action_base_q,
         action_base_wrist_pose=action_base_wrist_pose,
@@ -593,6 +602,8 @@ def load_task_program(path: str | Path) -> TrackingTaskProgram:
         parked_joint_names=parked_joint_names,
         parked_joint_units=parked_joint_units,
         parked_q=parked_q,
+        demo_initial_velocity=clock.get("start_moving", False),
+        ignored_rotation_axis=ignored_rotation_axis,
     )
 
 

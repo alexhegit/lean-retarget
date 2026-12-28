@@ -106,7 +106,9 @@ def _sample(states, times, quaternions):
 
 
 class ValidationMetrics:
-    def __init__(self, task):
+    def __init__(self, task, ignored_rotation_axis=None):
+        """Rotation errors of the objects about the ignored axis do not count (in h2r they do)."""
+        self.ignored_rotation_axis = ignored_rotation_axis
         demo, semantics, binding = task.demo, task.robot.semantics, task.object_binding
         if semantics["hand"] not in _HANDS or not task.hand_sides:
             raise ValueError(f"No validation hand correspondence for {semantics['hand']}")
@@ -182,6 +184,15 @@ class ValidationMetrics:
     def _transform(self, position, rotation):
         return np.einsum("tbij,bkj->tbki", rotation, self.points) + position[:, :, None]
 
+    def _without_axis_rotation(self, actual):
+        """As ``tensor_math.without_axis_rotation``, on rotation matrices (frames, parts, 3, 3)."""
+        axis, target = np.asarray(self.ignored_rotation_axis), self.rotation[: len(actual)]
+        relative = Rotation.from_matrix((target.swapaxes(-1, -2) @ actual).reshape(-1, 3, 3))
+        *vector, w = relative.as_quat().T
+        twist = 2 * np.arctan2(np.stack(vector, axis=1) @ axis, w)
+        swing = relative * Rotation.from_rotvec(-twist[:, None] * axis)
+        return target @ swing.as_matrix().reshape(actual.shape)
+
     def score(self, states):
         """Return SR-Mean, SR-Max, SR-Obj-Mean, SR-Obj-Max flags and full-grid AUC10."""
         times = self.times[self.times <= states["time_s"][-1] + 1e-9]
@@ -239,6 +250,8 @@ class ValidationMetrics:
         joints = joints.astype(np.float32).astype(float)
         actual = Rotation.from_quat(quat.reshape(-1, 4), scalar_first=True).as_matrix()
         actual = actual.reshape(n, -1, 3, 3)
+        if self.ignored_rotation_axis is not None:
+            actual = self._without_axis_rotation(actual)
         distance = np.linalg.norm(self._transform(pos[:n], actual) - self.surface[:n], axis=-1)
         auc = np.zeros(len(self.times))
         auc[:n] = np.maximum(1 - distance.mean(axis=(1, 2)) / 0.10, 0)

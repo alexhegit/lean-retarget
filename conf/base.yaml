@@ -3,6 +3,11 @@ defaults:
 
 seed: 42
 
+# Velocity of the robot and the objects in the first frame. static: at rest; demo: the velocity of
+# the demonstration, for one that begins in the middle of a motion. Action retargeting and training
+# use it. h2r-bench starts every sequence at rest and cannot evaluate a controller with demo.
+initial_velocity: static
+
 # The robot, objects and contact parameters come from h2r. Only explicit local experiment
 # overrides belong here; they apply to the simulators of action retargeting and training.
 scene_physics:

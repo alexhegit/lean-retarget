@@ -182,17 +182,19 @@ def body_frame_twist(quaternions, linear, angular, local_pose):
     ), dim=-1)
 
 
-def wrist_reference_twist(poses, fps):
+def wrist_reference_twist(poses, fps, *, demo_initial_velocity=False):
     """Backward-difference twist of ``(frames, 7 * wrists)`` poses, as ``body_frame_twist``.
 
-    The convention of the reference ``robot_dq``; frame 0 has none and gets zero.
+    The convention of the reference ``robot_dq``; frame 0 has none and gets zero, or that of
+    frame 1 with ``demo_initial_velocity``.
     """
     from leanretarget.contracts.reference import POSE_UNIT
     from leanretarget.physics_retarget.tracking.terms.joint_layout import JointLayout
 
     layout = JointLayout((POSE_UNIT,) * (poses.shape[-1] // 7), device=poses.device)
     twist = layout.difference(poses[1:], poses[:-1]) * fps
-    return torch.cat((torch.zeros_like(twist[:1]), twist)).unflatten(-1, (-1, 6))
+    first = twist[:1] if demo_initial_velocity else torch.zeros_like(twist[:1])
+    return torch.cat((first, twist)).unflatten(-1, (-1, 6))
 
 
 def uniform_observation_noise(values, scale, rng, *, enabled):
