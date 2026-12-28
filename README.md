@@ -9,6 +9,7 @@
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-yellow.svg)](LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB.svg)](pyproject.toml)
 [![DexRetargetBench](https://img.shields.io/badge/benchmark-DexRetargetBench-2EA44F)](https://dexretargetbench.github.io/)
+[![Retarget Gallery](https://img.shields.io/badge/gallery-Retarget_Gallery-285780)](https://github.com/lean-retarget/retarget-gallery)
 
 English | [简体中文](README_zh.md)
 
@@ -25,6 +26,8 @@ LeanRetarget takes a task from [DexRetargetBench](https://github.com/DexRetarget
 3. **Interaction retargeting.** FlashSAC trains a residual policy on top of these commands to handle contact.
 
 This is the code of the paper [LeanRetarget: Are We Overcomplicating Physics-Based Dexterous Retargeting?](https://arxiv.org/abs/2612.40583) The [project page](https://lean-retarget.github.io/) explains the idea and shows the controllers of all 50 benchmark tasks in videos and in 3D. For the latest scores of all methods, see the [DexRetargetBench leaderboard](https://dexretargetbench.github.io/).
+
+For more demonstrations, see the [Retarget Gallery](https://github.com/lean-retarget/retarget-gallery). It uses LeanRetarget on motions from other papers and datasets, such as fast pen spinning, turning a Rubik's cube and cutting with scissors.
 
 ## Install
 

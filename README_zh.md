@@ -9,6 +9,7 @@
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-yellow.svg)](LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB.svg)](pyproject.toml)
 [![DexRetargetBench](https://img.shields.io/badge/benchmark-DexRetargetBench-2EA44F)](https://dexretargetbench.github.io/)
+[![Retarget Gallery](https://img.shields.io/badge/gallery-Retarget_Gallery-285780)](https://github.com/lean-retarget/retarget-gallery)
 
 [English](README.md) | 简体中文
 
@@ -25,6 +26,8 @@ LeanRetarget 读入 [DexRetargetBench](https://github.com/DexRetargetBench/h2r-b
 3. **交互重定向**：FlashSAC 在这些指令之上训练残差策略，处理接触。
 
 本仓库是论文 [LeanRetarget: Are We Overcomplicating Physics-Based Dexterous Retargeting?](https://arxiv.org/abs/2612.40583) 的代码。[项目主页](https://lean-retarget.github.io/)介绍了方法的思路，并以视频和 3D 展示基准全部 50 个任务的控制器。各方法的最新分数见 [DexRetargetBench 排行榜](https://dexretargetbench.github.io/)。
+
+更多示范见 [Retarget Gallery](https://github.com/lean-retarget/retarget-gallery)：用 LeanRetarget 重定向其他论文和数据集中的动作，例如快速转笔、转魔方和用剪刀裁剪。
 
 ## 安装
 
