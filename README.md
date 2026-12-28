@@ -6,7 +6,7 @@
 
 [![Project Page](https://img.shields.io/badge/project-page-285780)](https://lean-retarget.github.io/)
 [![arXiv](https://img.shields.io/badge/arXiv-2612.40583-b31b1b)](https://arxiv.org/abs/2612.40583)
-[![License: MITNC](https://img.shields.io/badge/License-MITNC-yellow.svg)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-yellow.svg)](LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB.svg)](pyproject.toml)
 [![DexRetargetBench](https://img.shields.io/badge/benchmark-DexRetargetBench-2EA44F)](https://dexretargetbench.github.io/)
 
@@ -97,4 +97,4 @@ LeanRetarget builds on [UniLab](https://github.com/Motphys/UniLab), [UniSim](htt
 
 ## License
 
-[MIT NonCommercial](LICENSE) (MITNC): free for noncommercial use. Version 1.0.0 was released under the MIT license. Code from other projects and the example tasks keep their own licenses, see [third-party notices](THIRD_PARTY_NOTICES.md). The datasets and the MANO model follow the terms of their providers.
+[MIT + NO CLAUDE](LICENSE) (MITNC-1.0): the permissions of MIT, also for commercial use, for everyone except Anthropic. Version 1.0.0 was released under the MIT license. Code from other projects and the example tasks keep their own licenses, see [third-party notices](THIRD_PARTY_NOTICES.md). The datasets and the MANO model follow the terms of their providers.

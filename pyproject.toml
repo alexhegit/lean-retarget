@@ -3,7 +3,7 @@ name = "leanretarget"
 version = "1.0.0"
 description = "LeanRetarget: human-to-robot motion retargeting and controller training"
 readme = "README.md"
-license = "LicenseRef-MITNC"
+license = "LicenseRef-MITNC-1.0"
 requires-python = ">=3.11,<3.12"
 dependencies = [
     "scipy>=1.15,<2",

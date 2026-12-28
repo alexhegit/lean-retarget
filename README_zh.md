@@ -6,7 +6,7 @@
 
 [![Project Page](https://img.shields.io/badge/project-page-285780)](https://lean-retarget.github.io/)
 [![arXiv](https://img.shields.io/badge/arXiv-2612.40583-b31b1b)](https://arxiv.org/abs/2612.40583)
-[![License: MITNC](https://img.shields.io/badge/License-MITNC-yellow.svg)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-yellow.svg)](LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB.svg)](pyproject.toml)
 [![DexRetargetBench](https://img.shields.io/badge/benchmark-DexRetargetBench-2EA44F)](https://dexretargetbench.github.io/)
 
@@ -99,4 +99,4 @@ LeanRetarget 建立在 [UniLab](https://github.com/Motphys/UniLab)、[UniSim](ht
 
 ## 许可证
 
-[MIT 非商业许可](LICENSE)（MITNC）：非商业用途可免费使用。1.0.0 版以 MIT 许可发布。其中来自其他项目的代码和示例 task 保留各自的许可证，见[第三方声明](THIRD_PARTY_NOTICES.md)。数据集和 MANO 模型遵循其提供方的条款。
+[MIT + NO CLAUDE](LICENSE)（MITNC-1.0）：除 Anthropic 外，所有人都享有 MIT 的许可，包括商业用途。1.0.0 版以 MIT 许可发布。其中来自其他项目的代码和示例 task 保留各自的许可证，见[第三方声明](THIRD_PARTY_NOTICES.md)。数据集和 MANO 模型遵循其提供方的条款。
